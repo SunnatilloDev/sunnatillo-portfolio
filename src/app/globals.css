@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
+/* ── Theme tokens — swappable at runtime via the .dark class ─── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #e7e8ea; /* cool concrete grey — page bg   */
+  --panel: #f4f5f6; /* raised surface (cards)         */
+  --ink: #16181b; /* near-black — primary text      */
+  --aluminum: #9ca3ad; /* metal / hairlines / secondary  */
+  --accent: #2547ff; /* electric blue — spend here     */
+  --hairline: color-mix(in srgb, var(--ink) 12%, transparent);
+  --grid: rgba(22, 24, 27, 0.035);
+  --grid-major: rgba(22, 24, 27, 0.05);
+}
+
+/* Dark = black/gray, monochrome (no blue/purple); accent becomes near-white. */
+.dark {
+  --paper: #0c0c0e;
+  --panel: #17181b;
+  --ink: #e7e7ea;
+  --aluminum: #74767c;
+  --accent: #f4f4f6;
+  --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
+  --grid: rgba(255, 255, 255, 0.04);
+  --grid-major: rgba(255, 255, 255, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-aluminum: var(--aluminum);
+  --color-accent: var(--accent);
+
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* Machined display face — drive Archivo's width axis wide. */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+}
+
+/* Mono utility label — the instrument-panel voice. */
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem; /* 11px */
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-aluminum);
+}
+
+.hairline {
+  border-color: var(--hairline);
+}
+
+/* Instrument figures — fixed-width digits so numbers don't reflow mid-scroll. */
+.tnums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring — visible, on-brand. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Case-study reader dialog — gentle open (killed under reduced-motion below). */
+@keyframes dialogOverlayIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialogContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+.dialog-overlay {
+  animation: dialogOverlayIn 0.2s ease;
+}
+.dialog-content {
+  animation: dialogContentIn 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
