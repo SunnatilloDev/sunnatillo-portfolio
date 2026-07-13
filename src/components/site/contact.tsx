@@ -67,7 +67,7 @@ export function Contact() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="label">© {profile.name}</span>
-          <span className="label">built with next · r3f · gsap</span>
+          <span className="label hidden sm:inline">built with next · r3f · gsap</span>
         </div>
       </motion.div>
     </Section>

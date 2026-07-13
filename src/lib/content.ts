@@ -20,7 +20,7 @@ export const about = {
   lead: "Self-taught, from a learning centre in Uzbekistan to platforms used by thousands.",
   body: "Two-plus years building and scaling live platforms used by thousands, mostly education and marketplaces. One, an AI IELTS feedback tool, I built entirely on my own, front to back. I lean on AI coding agents (Claude Code, Cursor) to move from an idea to running in production, fast.",
   // The spec-plate on the About section (instrument voice, not the hero's stat tiles).
-  model: "FULL-STACK ENGINEER · UZBEKISTAN 41.31°N 69.24°E",
+  model: "FULL-STACK ENGINEER · UZBEKISTAN",
   specs: [
     ["Training", "self-taught, started at a local centre, then learned the backend alone"],
     ["Experience", "2+ yrs shipping live platforms used by thousands"],

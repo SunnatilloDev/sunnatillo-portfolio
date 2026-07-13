@@ -1,6 +1,6 @@
 "use client";
 import { motion, useReducedMotion } from "framer-motion";
-import { about } from "@/lib/content";
+import { about, profile } from "@/lib/content";
 import { Section } from "./section";
 
 const OWNERSHIP = ["DB", "API", "UI"];
@@ -18,7 +18,10 @@ export function About() {
             <p className="font-display text-xl font-bold uppercase leading-none text-ink">
               S. Ruzmetov
             </p>
-            <p className="label tnums mt-1.5 leading-tight">{about.model}</p>
+            <p className="label tnums mt-1.5 leading-tight">
+              {about.model}
+              <span className="hidden md:inline"> · {profile.coords}</span>
+            </p>
           </div>
         </div>
 

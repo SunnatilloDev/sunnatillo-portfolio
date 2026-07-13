@@ -16,8 +16,10 @@ export function Toolkit() {
           The stack I reach for
         </h2>
         <p className="max-w-sm text-sm leading-relaxed text-ink/60 md:text-right">
-          Grouped by where it runs. Dots count how many of my four live platforms
-          actually run on it.
+          Grouped by where it runs.
+          <span className="hidden md:inline">
+            {" "}Dots count how many of my four live platforms actually run on it.
+          </span>
         </p>
       </header>
 

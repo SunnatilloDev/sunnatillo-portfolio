@@ -20,7 +20,7 @@ export function Chrome() {
       {/* left rail */}
       <span
         aria-hidden
-        className="label pointer-events-none fixed left-3 top-1/2 z-[6] -translate-y-1/2"
+        className="label pointer-events-none fixed left-3 top-1/2 z-[6] hidden -translate-y-1/2 md:block"
         style={{ writingMode: "vertical-rl", transform: "translateY(-50%) rotate(180deg)" }}
       >
         daylight os · creative + full-stack
@@ -29,7 +29,7 @@ export function Chrome() {
       {/* right rail */}
       <span
         aria-hidden
-        className="label pointer-events-none fixed right-3 top-1/2 z-[6] -translate-y-1/2"
+        className="label pointer-events-none fixed right-3 top-1/2 z-[6] hidden -translate-y-1/2 md:block"
         style={{ writingMode: "vertical-rl" }}
       >
         uzbekistan · 41.31°n 69.24°e

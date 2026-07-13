@@ -21,7 +21,7 @@ export function Work() {
             <h2 className="font-display text-3xl font-bold uppercase leading-none text-ink md:text-4xl">
               Selected work
             </h2>
-            <p className="label max-w-[9rem] text-right leading-tight">
+            <p className="label hidden max-w-[9rem] text-right leading-tight md:block">
               scroll to route to the display ↓
             </p>
           </header>
@@ -92,7 +92,7 @@ function ActivePlate({ p, reduce }: { p: Project; reduce: boolean }) {
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <span className="label tnums text-ink/50">{p.id}</span>
-          <span className="inline-flex items-center gap-1.5 text-accent">
+          <span className="hidden items-center gap-1.5 text-accent md:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             <span className="label text-accent">routing to display</span>
           </span>

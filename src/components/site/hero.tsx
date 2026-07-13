@@ -54,15 +54,21 @@ export function Hero() {
             </div>
           ))}
         </dl>
-        <Marquee items={marquee} />
+        <div className="hidden md:block">
+          <Marquee items={marquee} />
+        </div>
       </div>
 
       {/* bottom-left: role + actions + rail (frosted backing on mobile where it overlaps the machine) */}
       <div className="max-w-md rounded-lg bg-paper/85 p-5 backdrop-blur-sm md:rounded-none md:bg-transparent md:p-0 md:backdrop-blur-none">
         <p className="max-w-xs font-mono text-sm leading-relaxed text-ink/70">
           <span className="text-accent">/ </span>
-          {profile.role}, shipping products end to end, from the database to the
-          deployed UI, used by thousands.
+          {profile.role}
+          <span className="md:hidden">.</span>
+          <span className="hidden md:inline">
+            , shipping products end to end, from the database to the deployed UI,
+            used by thousands.
+          </span>
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -74,7 +80,7 @@ export function Hero() {
           </a>
         </div>
 
-        <dl className="mt-8 grid grid-cols-3 gap-4 border-t hairline pt-4">
+        <dl className="mt-8 hidden grid-cols-3 gap-4 border-t hairline pt-4 md:grid">
           {[
             ["location", profile.location],
             ["coords", profile.coords],
