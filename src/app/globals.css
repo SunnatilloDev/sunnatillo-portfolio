@@ -24,6 +24,11 @@ html {
 
 /* Night under everything: the page opens on the dark hero and ends on the dark footer, so
    rubber-band overscroll at either end shows the same colour as the section it pulls. */
+:root {
+  /* Plex covers the Cyrillic DM Sans lacks (AI Admin's dialect message); its faces come from Fontsource (layout.tsx) */
+  --font-plex-sans: "IBM Plex Sans";
+}
+
 body {
   background: var(--night);
   color: var(--ink);

@@ -1,30 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Caveat, DM_Sans, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
+// IBM Plex Sans comes as Fontsource's own CSS: one face per subset, each with its unicode-range, so the
+// Latin and Cyrillic files load only when that text renders (next/font/local can't split by subset)
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
 import "./globals.css";
 import { profile, toolkit } from "@/lib/content";
 
+// The fonts ship with the site (Fontsource's copies of the Google Fonts files, OFL). next/font/google
+// fetched them from Google at build time, and Google's answer to Vercel's builders sometimes broke the build.
+// next/font needs literal paths: written out in full below.
+
 // Archivo variable: the hero name drives its width axis (up to 125).
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
+const archivo = localFont({
+  src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--font-archivo",
   display: "swap",
 });
 
 // The site's main face: closest free match to Goga (Narrow Type), the face juanmora.co uses.
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
+const dmSans = localFont({
+  src: "../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  weight: "100 1000",
+  variable: "--font-dm",
+  display: "swap",
+});
 
 // Handwriting: the header's S tile, the clock note, the notes and arrows on the Durbin photos.
-const caveat = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand", display: "swap" });
-
-// Plex covers the Cyrillic DM Sans lacks (AI Admin's dialect message). Only a fallback, so it is
-// not preloaded: the browser fetches the subset it needs when that text renders.
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
+const caveat = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-hand",
   display: "swap",
-  preload: false,
 });
 
 const SITE = "https://www.srdev.uz";
@@ -113,7 +125,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${archivo.variable} ${dmSans.variable} ${plexSans.variable} ${caveat.variable} h-full antialiased`}
+      className={`${archivo.variable} ${dmSans.variable} ${caveat.variable} h-full antialiased`}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
