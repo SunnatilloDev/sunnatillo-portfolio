@@ -1,9 +1,11 @@
 "use client";
 
-// Analytics only with a yes. PostHog (pages, clicks, scrolling, heatmaps, session replays with typed text hidden)
-// starts after the visitor accepts, and its code is not even downloaded before that. No answer or "No thanks":
-// nothing is sent and nothing of PostHog's is stored. The choice can be changed any time (Cookie settings in the
-// footer and on /privacy). A browser that sends Global Privacy Control counts as a no and is never asked.
+// PostHog: pages, clicks, scrolling, heatmaps, session replays with typed text hidden.
+// In the EU, EEA, UK and Switzerland (src/middleware.ts sets the v2-ask cookie from the visitor's country) and
+// wherever the country is unknown, it only starts after a yes, and its code is not even downloaded before that.
+// Everywhere else it runs from the first page, with no banner. Anyone can say no any time (Cookie settings in the
+// footer and on /privacy); after a no nothing is sent and nothing of PostHog's is kept. A browser that sends
+// Global Privacy Control counts as a no and is never asked.
 // No key set (NEXT_PUBLIC_POSTHOG_KEY): no banner, no analytics.
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -11,7 +13,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { PostHog } from "posthog-js";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const EU = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu";
+export const EU = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu";
 export const ANALYTICS = !!KEY;
 
 const STORE = "v2-consent";
@@ -24,7 +26,8 @@ const read = (): Choice => {
     const v = localStorage.getItem(STORE);
     if (v === "yes" || v === "no") return v;
   } catch {}
-  return (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl ? "no" : null;
+  if ((navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl) return "no";
+  return /(?:^|; )v2-ask=0(?:;|$)/.test(document.cookie) ? "yes" : null; // no answer yet: ask, unless the law doesn't
 };
 const sub = (cb: () => void) => (addEventListener(EV, cb), () => removeEventListener(EV, cb));
 // the server (and the first client render) knows nothing: "no" there means no banner flash before hydration

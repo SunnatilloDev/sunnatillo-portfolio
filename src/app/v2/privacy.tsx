@@ -4,7 +4,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { profile } from "@/lib/content";
-import { ANALYTICS, ConsentLink } from "./consent";
+import { ANALYTICS, ConsentLink, EU } from "./consent";
 import { Footer } from "./sections";
 import { Shell } from "./shell";
 import { T } from "./kit";
@@ -34,7 +34,7 @@ export function PrivacyView() {
           <h1 className={`${T.headline}`}>Privacy</h1>
           <p className={`mt-4 max-w-[46ch] ${T.lead} text-[var(--mute)]`}>
             {ANALYTICS
-              ? "Nothing about your visit is collected unless you say yes."
+              ? "The site counts how it is used, to get better. You can say no at any time."
               : "Nothing about your visit is collected."}
           </p>
 
@@ -67,13 +67,13 @@ export function PrivacyView() {
             </div>
           ) : (
             <div className="mt-[8vh]">
-              <Part title="With your OK">
+              <Part title="What is collected">
                 <p>
-                  If you accept, this site uses PostHog to see how people use
-                  it: the pages you open, where you click and scroll, how long
-                  you stay, your browser, device and rough location (from your
-                  IP address), and a replay of the visit. Anything you type into
-                  a field is hidden in the replay.
+                  This site uses PostHog to see how people use it: the pages you
+                  open, where you click and scroll, how long you stay, your
+                  browser, device and rough location (from your IP address), and
+                  a replay of the visit. Anything you type into a field is
+                  hidden in the replay.
                 </p>
                 <p>
                   PostHog then stores an id for you in your browser (a cookie
@@ -85,7 +85,18 @@ export function PrivacyView() {
                   sold or shared with anyone else.
                 </p>
               </Part>
-              <Part title="Without it">
+              <Part title="When it asks first">
+                <p>
+                  In the EU, the rest of the European Economic Area, the UK and
+                  Switzerland, and whenever the site can&apos;t tell where you
+                  are, nothing is collected until you say yes. Where you are is
+                  worked out from your IP address on your first visit; the site
+                  keeps only whether to ask, until you close the browser.
+                  Everywhere else, the site counts the visit from the first
+                  page, and you can say no at any time.
+                </p>
+              </Part>
+              <Part title="If you say no">
                 <p>
                   Nothing is sent and PostHog never loads. The site only keeps
                   your own choices in your browser, so it remembers them: lights
@@ -99,9 +110,9 @@ export function PrivacyView() {
               </Part>
               <Part title="Where it goes">
                 <p>
-                  To PostHog (posthog.com), which keeps the data for me under
-                  its own privacy terms. It travels through this site&apos;s own
-                  address on the way.
+                  To PostHog (posthog.com), which keeps the data for me
+                  {EU ? " in the EU" : ""} under its own privacy terms. It
+                  travels through this site&apos;s own address on the way.
                 </p>
               </Part>
               <Part title="Changing your mind">
