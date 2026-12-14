@@ -291,8 +291,9 @@ function PhotoStory() {
   const ip = useRP(intro, ["start 0.8", "start 0.25"]);
   const finale = useRef<HTMLHeadingElement>(null);
   const fp = useRP(finale, ["start 0.85", "start 0.35"]);
+  // lights off the sheet is night too, so the room sinks a step deeper (desk) to keep its edge
   return (
-    <div data-dark className="relative mx-2 overflow-x-clip rounded-[clamp(20px,2.4vw,36px)] bg-[var(--night)] text-white md:mx-3">
+    <div data-dark className="relative mx-2 overflow-x-clip rounded-[clamp(20px,2.4vw,36px)] bg-[var(--night)] text-white md:mx-3 [[data-theme=dark]_&]:bg-[var(--desk)]">
       {/* the room: one lamp in the top right, film grain over everything */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
         <div className="absolute inset-0 bg-[radial-gradient(min(1000px,140vw)_560px_at_88%_0%,color-mix(in_srgb,var(--acc2)_26%,transparent),transparent_70%)]" />

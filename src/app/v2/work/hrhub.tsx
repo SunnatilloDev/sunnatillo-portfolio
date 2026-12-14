@@ -48,7 +48,7 @@ const LISTED = H.clients.reduce((n, [, names]) => n + names.length, 0);
 const MORE = `${parseInt(TOTAL) - LISTED}+`;
 
 // Rubber-stamp ink: the saffron family, darkened enough to read at 11px.
-const STAMP = "color-mix(in srgb,var(--acc2) 55%,var(--ink))"; // 4.7:1 on the sheet, small bold text
+const STAMP = "color-mix(in srgb,var(--acc2) 55%,var(--ink))"; // 4.7:1 on the sheet, small bold text; lights off it turns light, so the stamp drops multiply there
 
 const META: ChapterMeta = {
   n: 3,
@@ -218,8 +218,9 @@ function Card({ s, i }: { s: (typeof H.stories)[number]; i: number }) {
 
         <div className="relative mt-6 flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className={`${T.meta} text-[var(--ink)]/70`}>{s.sector}</p>
+          {/* lights off: a thinner wash, or light ink on it drops under 4.5:1 */}
           {s.tag && (
-            <span className="rounded-full bg-[var(--acc)]/45 px-2.5 py-0.5 text-[12px] font-semibold">
+            <span className="rounded-full bg-[var(--acc)]/45 px-2.5 py-0.5 text-[12px] font-semibold [[data-theme=dark]_&]:bg-[var(--acc)]/30">
               {s.tag}
             </span>
           )}
@@ -311,7 +312,7 @@ function Card({ s, i }: { s: (typeof H.stories)[number]; i: number }) {
               delay: i * 0.12 + 0.45,
             }}
             style={{ rotate: -8, color: STAMP, borderColor: STAMP }}
-            className="rounded-[4px] border-2 px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] uppercase mix-blend-multiply"
+            className="rounded-[4px] border-2 px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] uppercase mix-blend-multiply [[data-theme=dark]_&]:mix-blend-normal"
           >
             Public case story
           </motion.span>
@@ -355,7 +356,7 @@ function Stage({
     <div
       ref={ref}
       aria-hidden
-      className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-[28px] bg-[var(--night)] text-[var(--acc)] md:w-[min(28vw,50svh)] md:max-w-none"
+      className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-[28px] bg-[var(--night)] text-[var(--acc)] [[data-theme=dark]_&]:bg-[var(--desk)] md:w-[min(28vw,50svh)] md:max-w-none"
     >
       <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_75%_20%,color-mix(in_srgb,var(--acc)_22%,transparent),transparent)]" />
       <div

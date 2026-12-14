@@ -13,7 +13,25 @@ import { SelectedWork } from "./work/frame";
 
 const CSS = `
 .v3{--sheet:#fffdf8;--desk:#f1e8da;--paper:#faf6ef;--ink:#2e2a27;--mute:#878079;--night:#171311;--spark:#2547ff;
-  --acc:#ffc861;--acc2:#e8941c;--amber:color-mix(in oklab,var(--acc2) 72%,var(--ink));--glowA:rgba(255,200,97,.75);--glowB:rgba(242,140,30,.42)}
+  --acc:#ffc861;--acc2:#e8941c;--amber:color-mix(in oklab,var(--acc2) 72%,var(--ink));--glowA:rgba(255,200,97,.75);--glowB:rgba(242,140,30,.42);
+  --wall:color-mix(in srgb,var(--night) 82%,var(--acc2))}
+/* lights off (lights.ts): the same room at night, warm not grey. Most of the site flips through these
+   tokens alone. --night stays (it is also the dark text on saffron); --amber follows --ink, so it turns
+   light by itself. --wall is the type on the hero's wall: dark on the lit wall, saffron on the dark one. */
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] .v3{--sheet:#211a15;--desk:#100c0a;--paper:#17120f;--ink:#f2e9dc;--mute:#a89e94;--spark:#9aa6ff;
+  --glowA:rgba(255,200,97,.5);--glowB:rgba(242,140,30,.28);--wall:var(--acc)}
+/* the flip: lights.ts grows the new page in a circle from the switch, so the default cross-fade goes */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* the hero's night photo sits on the lit one and fades in when the lights go */
+.night{opacity:0;transition:opacity .4s ease}
+html[data-theme=dark] .night{opacity:1}
+/* and the lit one goes once the fade is done, so a dark load never shows it while the night one arrives */
+html[data-theme=dark] [data-hero]{visibility:hidden;transition:visibility 0s .4s}
+/* the first-visit note by the switch: written in a moment after the hero settles, gone once tried */
+.hint{animation:hintIn .9s 3.6s cubic-bezier(.45,.05,.4,1) both}
+html[data-tried] .hint{display:none}
+@keyframes hintIn{from{clip-path:inset(-20% 100% -20% -20%)}to{clip-path:inset(-20%)}}
 .v3 ::selection{background:var(--acc);color:var(--night)}
 .rise{opacity:0;transform:translateY(28px);animation:rise 1.1s cubic-bezier(.2,.75,.2,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}

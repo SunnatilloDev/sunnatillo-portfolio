@@ -164,7 +164,8 @@ export function AIAdminChapter() {
   const big = "text-[clamp(3rem,6vw,6.4rem)] font-semibold tracking-[-0.05em] align-baseline tabular-nums";
 
   return (
-    <Sheet meta={META} facts={<Facts meta={META} />}>
+    // lights off: --paper turns dark, but on this night sheet it means "light type", so it follows --ink (facts too)
+    <Sheet meta={META} facts={<Facts meta={META} />} className="[html[data-theme=dark]_&]:[--paper:var(--ink)]">
       <Opener
         meta={META}
         headline={(q) => (
@@ -306,17 +307,18 @@ export function AIAdminChapter() {
                     lang="uz"
                     // ponytail: system font on purpose; it is Telegram's object, not ours. Do not switch to DM Sans.
                     style={{ fontFamily: '-apple-system, "SF Pro Text", system-ui, Roboto, sans-serif' }}
-                    className="relative mt-5 w-full max-w-[20rem] rounded-[16px] rounded-bl-[4px] bg-white px-3.5 pt-2 pb-1.5 text-[16px] leading-[1.35] text-black shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] md:max-w-[22.5rem]"
+                    // Telegram's own colours; lights off it is Telegram's night bubble, warmed to the room
+                    className="relative mt-5 w-full max-w-[20rem] rounded-[16px] rounded-bl-[4px] bg-[var(--tg)] px-3.5 pt-2 pb-1.5 text-[16px] leading-[1.35] text-[var(--tg-ink)] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] [--tg-ink:#000] [--tg-link:#168acd] [--tg-time:#a1aab3] [--tg:#fff] md:max-w-[22.5rem] [html[data-theme=dark]_&]:shadow-[0_30px_60px_-24px_rgb(0_0_0/.9),inset_0_1px_0_rgb(255_200_97/.06)] [html[data-theme=dark]_&]:[--tg-ink:#f2e9dc] [html[data-theme=dark]_&]:[--tg-link:#71b7f5] [html[data-theme=dark]_&]:[--tg-time:#a3968b] [html[data-theme=dark]_&]:[--tg:#2c231d]"
                   >
                     {TG_LINES.slice(0, -1).map((l) => (
                       <span key={l} className="block">
                         {l}
                       </span>
                     ))}
-                    <span className="block text-[#168acd] [overflow-wrap:anywhere]">{TG_LINES[TG_LINES.length - 1]}</span>
-                    <span className="float-right mt-1 ml-3 text-[12px] text-[#a1aab3]">02:48</span>
+                    <span className="block text-[var(--tg-link)] [overflow-wrap:anywhere]">{TG_LINES[TG_LINES.length - 1]}</span>
+                    <span className="float-right mt-1 ml-3 text-[12px] text-[var(--tg-time)]">02:48</span>
                     <span className="block clear-both" />
-                    <svg aria-hidden viewBox="0 0 9 17" className="absolute bottom-0 -left-[8px] h-[17px] w-[9px] fill-white">
+                    <svg aria-hidden viewBox="0 0 9 17" className="absolute bottom-0 -left-[8px] h-[17px] w-[9px] fill-[var(--tg)]">
                       <path d="M9 0v17H0c3.5-1.3 6.2-4 7.6-7.5C8.6 7 9 3.6 9 0Z" />
                     </svg>
                   </div>

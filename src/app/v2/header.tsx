@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { profile } from "@/lib/content";
 import { Brand, EASE, Roll, useReduce } from "./kit";
+import { toggleLights, useLights } from "./lights";
 
 const HAND = { fontFamily: "var(--font-hand)" };
 
@@ -88,6 +89,17 @@ function Mark({ label }: { label: string }) {
   );
 }
 
+// the light switch: a wall plate whose rocker sits up with the lights on, down with them off
+function SwitchMark({ off }: { off: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-5 shrink-0" {...stroke}>
+      <rect x="5" y="2.5" width="14" height="19" rx="3" />
+      <rect x="9" y="6.5" width="6" height="11" rx="1.5" />
+      <rect x="10.4" y="8" width="3.2" height="3.6" rx=".6" fill="currentColor" stroke="none" className={`transition-transform duration-300 ${off ? "translate-y-[4.4px]" : ""}`} />
+    </svg>
+  );
+}
+
 export function Header() {
   const reduce = useReduce();
   const [dark, setDark] = useState(true);
@@ -98,6 +110,7 @@ export function Header() {
   const bar = useRef<HTMLDivElement>(null);
   const s = useRef({ last: 0, run: 0, raf: 0, hover: false, noteT: 0, pt: "" });
   const clock = useClock();
+  const off = useLights();
   const { scrollY } = useScroll();
 
   // one look under the bar for its colour, one at the reading line for the pill
@@ -165,7 +178,7 @@ export function Header() {
   // one 36px pill on every width; on phones an invisible ::after stretches the tap target to 44px.
   // equal widths so the S tile lands dead centre.
   const tap = "relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
-  const item = `${tap} isolate flex h-9 min-w-[66px] items-center justify-center rounded-full px-3.5 transition-colors duration-300 max-sm:min-w-0 max-sm:px-3`;
+  const item = `${tap} isolate flex h-9 min-w-[66px] items-center justify-center rounded-full px-3.5 transition-colors duration-300 max-sm:min-w-0 max-sm:px-2.5`;
 
   return (
     <>
@@ -188,7 +201,7 @@ export function Header() {
           onPointerLeave={() => (s.current.hover = false)}
           onFocus={() => setHidden(false)}
           // 1fr auto 1fr: the pill sits dead centre, and a long side pushes it instead of overlapping
-          className={`relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-3 sm:px-5 text-[13px] font-medium transition-colors duration-500 md:h-[76px] md:px-12 ${
+          className={`relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-1 px-3 sm:gap-3 sm:px-5 text-[13px] font-medium transition-colors duration-500 md:h-[76px] md:px-12 ${
             dark ? "text-[var(--acc)] [--ring:var(--acc)]" : "text-[var(--ink)] [--ring:var(--ink)]"
           }`}
         >
@@ -198,7 +211,7 @@ export function Header() {
             aria-hidden
             className={`absolute inset-x-0 top-0 -bottom-6 -z-10 bg-[color-mix(in_srgb,var(--under,var(--paper))_95%,transparent)] backdrop-blur-[16px] transition-[opacity,background-color] duration-500 [mask-image:linear-gradient(#000_62%,transparent)] ${past ? "opacity-100" : "opacity-0"}`}
           />
-          <a href="#top" aria-label="Sunnatillo Ruzmetov, back to top" className={`pointer-events-auto -mx-2 flex h-11 items-center gap-2 justify-self-start rounded-[8px] px-2 md:h-9 ${shade}`}>
+          <a href="#top" aria-label="Sunnatillo Ruzmetov, back to top" className={`pointer-events-auto -ml-2 flex h-11 items-center gap-2 justify-self-start rounded-[8px] pl-2 md:-mx-2 md:h-9 md:px-2 ${shade}`}>
             <Roll>Sunnatillo</Roll>
             <i aria-hidden className={`hidden size-1.5 rounded-full transition-colors duration-500 md:block ${dark ? "bg-[var(--acc)]" : "bg-[color-mix(in_oklab,var(--acc2)_70%,var(--ink))]"}`} />
             <span className="hidden md:contents">
@@ -211,7 +224,7 @@ export function Header() {
             className={`pointer-events-auto flex items-center rounded-full backdrop-blur-md backdrop-saturate-150 transition-[background-color,box-shadow] duration-500 ${
               dark
                 ? "bg-[rgb(23_19_17/.34)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.16),0_10px_24px_-14px_rgb(0_0_0/.6)]"
-                : "bg-[rgb(255_253_248/.7)] shadow-[inset_0_0_0_1px_rgb(46_42_39/.08),0_10px_24px_-16px_rgb(40_20_0/.4)]"
+                : "bg-[color-mix(in_srgb,var(--sheet)_70%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent),0_10px_24px_-16px_rgb(40_20_0/.4)]"
             }`}
           >
             {(["about", "top", "work"] as const).map((id) =>
@@ -236,7 +249,7 @@ export function Header() {
             )}
           </nav>
 
-          <div className={`pointer-events-auto flex items-center justify-self-end max-md:-mr-2 md:gap-6 ${shade}`}>
+          <div className={`pointer-events-auto flex items-center justify-self-end max-md:-mr-3 md:gap-6 ${shade}`}>
             <div className="relative hidden xl:block" onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
               <button
                 type="button"
@@ -270,7 +283,7 @@ export function Header() {
                     : { opacity: 0, y: -6, rotate: -4, transition: { duration: 0.16, ease: EASE, ...still }, transitionEnd: { visibility: "hidden" } }
                 }
                 style={{ opacity: 0, visibility: "hidden", rotate: -4, y: -6 }}
-                className="absolute top-[calc(100%+12px)] right-0 w-[232px] origin-top-right rounded-[6px] bg-[var(--sheet)] px-4 pt-3.5 pb-3 text-[var(--ink)] shadow-[0_18px_30px_-18px_rgb(40_20_0/.5),0_0_0_1px_rgb(46_42_39/.06)]"
+                className="absolute top-[calc(100%+12px)] right-0 w-[232px] origin-top-right rounded-[6px] bg-[var(--sheet)] px-4 pt-3.5 pb-3 text-[var(--ink)] shadow-[0_18px_30px_-18px_rgb(40_20_0/.5),0_0_0_1px_color-mix(in_srgb,var(--ink)_8%,transparent)]"
               >
                 <i aria-hidden className="absolute -top-1.5 left-1/2 h-3 w-[46px] -translate-x-1/2 rotate-3 bg-[var(--acc)]/85 shadow-[0_1px_2px_rgb(40_20_0/.15)]" />
                 <p className="text-[12px] font-semibold text-[var(--ink)]/70 tabular-nums">
@@ -285,14 +298,15 @@ export function Header() {
               </motion.div>
             </div>
             <i aria-hidden className="hidden h-3.5 w-px bg-current opacity-25 xl:block" />
-            {/* phones: three 44px marks side by side, no gap, so the tap targets touch but never overlap */}
+            {/* phones: four 44px marks side by side, no gap, so the tap targets touch but never overlap.
+                ponytail: under 380px the three links narrow to 40px so the switch fits at 360; a menu if a fifth comes */}
             {LINKS.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
                 aria-label={"ext" in l ? `${l.label}, opens in a new tab` : l.label}
                 {...("ext" in l && NEW_TAB)}
-                className="flex size-11 items-center justify-center gap-1.5 rounded-[8px] md:-mx-2 md:h-9 md:w-auto md:px-2"
+                className="flex size-11 items-center justify-center gap-1.5 rounded-[8px] max-[380px]:w-10 md:-mx-2 md:h-9 md:w-auto md:px-2"
               >
                 <Mark label={l.label} />
                 <span className="hidden md:contents">
@@ -300,6 +314,16 @@ export function Header() {
                 </span>
               </a>
             ))}
+            {/* the same switch as the one on the hero's wall (lights.ts), for phones and for after the hero */}
+            <button
+              type="button"
+              aria-pressed={off}
+              aria-label={off ? "Turn the lights on" : "Turn the lights off"}
+              onClick={(e) => toggleLights(e.currentTarget)}
+              className="flex size-11 cursor-pointer items-center justify-center rounded-[8px] md:-mx-3"
+            >
+              <SwitchMark off={off} />
+            </button>
           </div>
         </motion.div>
       </header>

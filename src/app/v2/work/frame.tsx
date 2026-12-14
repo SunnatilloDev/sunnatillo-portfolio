@@ -39,18 +39,18 @@ function Intro() {
 
 const HAND = { fontFamily: "var(--font-hand)", color: "color-mix(in oklab,var(--acc2) 72%,var(--ink))" };
 const IDS = ["writify", "ai-admin", "hrhub", "durbin"];
-const SEL = "shadow-[0_1px_0_rgb(46_42_39/.06),0_18px_30px_-16px_rgb(40_20_0/.5)]";
+const SEL = "shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_6%,transparent),0_18px_30px_-16px_rgb(40_20_0/.5)]";
 // The selected look is CSS keyed on <html data-read>, so it is right before hydration. Literal strings: Tailwind reads them.
 const LOOK: Record<Read, { card: string; title: string; tab: string; on: string; off: string }> = {
   story: {
-    card: `-translate-y-[3px] ${SEL} [[data-read=facts]_&]:translate-y-0 [[data-read=facts]_&]:shadow-[0_1px_0_rgb(46_42_39/.06),0_10px_20px_-16px_rgb(40_20_0/.35)]`,
+    card: `-translate-y-[3px] ${SEL} [[data-read=facts]_&]:translate-y-0 [[data-read=facts]_&]:shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_6%,transparent),0_10px_20px_-16px_rgb(40_20_0/.35)]`,
     title: "text-[var(--ink)] [[data-read=facts]_&]:text-[var(--ink)]/70",
     tab: "bg-[var(--acc)] text-[var(--night)] [[data-read=facts]_&]:bg-[var(--sheet)] [[data-read=facts]_&]:text-[var(--ink)]/70",
     on: "inline-block [[data-read=facts]_&]:hidden",
     off: "hidden [[data-read=facts]_&]:inline-block",
   },
   facts: {
-    card: "shadow-[0_1px_0_rgb(46_42_39/.06),0_10px_20px_-16px_rgb(40_20_0/.35)] [[data-read=facts]_&]:-translate-y-[3px] [[data-read=facts]_&]:shadow-[0_1px_0_rgb(46_42_39/.06),0_18px_30px_-16px_rgb(40_20_0/.5)]",
+    card: "shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_6%,transparent),0_10px_20px_-16px_rgb(40_20_0/.35)] [[data-read=facts]_&]:-translate-y-[3px] [[data-read=facts]_&]:shadow-[0_1px_0_color-mix(in_srgb,var(--ink)_6%,transparent),0_18px_30px_-16px_rgb(40_20_0/.5)]",
     title: "text-[var(--ink)]/70 [[data-read=facts]_&]:text-[var(--ink)]",
     tab: "bg-[var(--sheet)] text-[var(--ink)]/70 [[data-read=facts]_&]:bg-[var(--acc)] [[data-read=facts]_&]:text-[var(--night)]",
     on: "hidden [[data-read=facts]_&]:inline-block",
@@ -106,7 +106,7 @@ function Option({ m, mode }: { m: Read; mode: Read }) {
         <svg aria-hidden viewBox="0 0 28 28" className={`size-3 rounded-full bg-[var(--night)] ${l.on}`}>
           <path d="M8.5 14.5l3.6 3.6 7.4-7.6" fill="none" stroke="var(--acc)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <i aria-hidden className={`size-3 rounded-full shadow-[inset_0_0_0_1.5px_rgb(46_42_39/.22)] ${l.off}`} />
+        <i aria-hidden className={`size-3 rounded-full shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--ink)_22%,transparent)] ${l.off}`} />
         About {READ_MIN[m]} min
       </span>
     </label>

@@ -56,7 +56,8 @@ export const T = {
 // on paper: label/meta at ink/70 (4.5:1 on every paper tone), body at ink/75. On night: white/55 and white/70.
 export const label = `${T.label} text-[var(--ink)]/70`;
 
-export const PAPER_SHADOW = "shadow-[0_40px_80px_-40px_rgb(40_20_0/.45),0_1px_0_rgb(46_42_39/.06)]";
+// lights off: a deeper drop, and the lamp catches the top edge instead of an ink hairline under it
+export const PAPER_SHADOW = "shadow-[0_40px_80px_-40px_rgb(40_20_0/.45),0_1px_0_rgb(46_42_39/.06)] [[data-theme=dark]_&]:shadow-[0_40px_80px_-40px_rgb(0_0_0/.75),inset_0_1px_0_rgb(255_236_200/.06)]";
 
 // A word that arrives in the accent and settles to grey as you read past it.
 export function Fill({
@@ -272,7 +273,7 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
           ref={pill}
           role="group"
           aria-label={`How to read ${meta.name}`}
-          className="pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full bg-[var(--night)] p-1 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-[var(--acc)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.22),0_12px_24px_-12px_rgb(0_0_0/.55)] in-data-dark:bg-[#241d19] in-data-dark:shadow-[inset_0_0_0_1px_rgb(255_200_97/.45),0_12px_24px_-12px_rgb(0_0_0/.55)]"
+          className="pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full bg-[var(--night)] p-1 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-[var(--acc)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.22),0_12px_24px_-12px_rgb(0_0_0/.55)] in-data-dark:bg-[#241d19] in-data-dark:shadow-[inset_0_0_0_1px_rgb(255_200_97/.45),0_12px_24px_-12px_rgb(0_0_0/.55)] [[data-theme=dark]_&]:bg-[var(--sheet)] [[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_rgb(255_200_97/.45),0_12px_24px_-12px_rgb(0_0_0/.8)]"
         >
           <ProjectIcon id={meta.id} className="size-7 shrink-0 max-sm:hidden" />
           <AnimatePresence initial={false} mode="popLayout">
@@ -319,7 +320,8 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
 }
 
 // Each chapter is a sheet laid on the desk, overlapping the one before it. `isolate` keeps the chip's
-// z-index inside its own sheet, so the next sheet slides over it.
+// z-index inside its own sheet, so the next sheet slides over it. Lights off, paper and night are
+// almost one tone: the top edge catches the lamp and the shadow goes deeper, so each sheet still lands.
 export function Sheet({ meta, facts, className = "", children }: { meta: ChapterMeta; facts?: ReactNode; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   return (
@@ -327,7 +329,7 @@ export function Sheet({ meta, facts, className = "", children }: { meta: Chapter
       ref={ref}
       aria-labelledby={`${meta.id}-name`}
       data-dark={meta.dark ? "" : undefined}
-      className={`relative isolate -mt-[6vh] rounded-t-[clamp(24px,3vw,44px)] shadow-[0_-30px_60px_-40px_rgb(40_20_0/.35)] ${
+      className={`relative isolate -mt-[6vh] rounded-t-[clamp(24px,3vw,44px)] shadow-[0_-30px_60px_-40px_rgb(40_20_0/.35)] [[data-theme=dark]_&]:shadow-[inset_0_1px_0_rgb(255_236_200/.07),0_-30px_60px_-30px_rgb(0_0_0/.75)] ${
         meta.dark ? "bg-[var(--night)] text-white" : "bg-[var(--paper)] text-[var(--ink)]"
       } ${className}`}
     >
@@ -423,6 +425,7 @@ export function Visit({ href, dark }: { href: string; dark?: boolean }) {
 /* ── Logos ─────────────────────────────────────────────────────────── */
 
 // The four projects' own app icons, unchanged, on one tile shape so they read as a set.
+// Lights off, a faint warm ring keeps the dark tiles (Writify, HRHub) off the dark paper.
 const ICONS: Record<string, string> = {
   writify: "/logos/projects/writify-icon.png",
   "ai-admin": "/logos/projects/aiadmin.png",
@@ -437,7 +440,7 @@ export function ProjectIcon({ id, className = "size-6" }: { id: string; classNam
       alt=""
       aria-hidden
       draggable={false}
-      className={`inline-block shrink-0 rounded-[24%] object-cover shadow-[0_0_0_1px_rgb(0_0_0/.06),0_6px_14px_-8px_rgb(40_20_0/.45)] ${className}`}
+      className={`inline-block shrink-0 rounded-[24%] object-cover shadow-[0_0_0_1px_rgb(0_0_0/.06),0_6px_14px_-8px_rgb(40_20_0/.45)] [[data-theme=dark]_&]:shadow-[0_0_0_1px_rgb(255_236_200/.1),0_6px_14px_-8px_rgb(0_0_0/.7)] ${className}`}
     />
   );
 }

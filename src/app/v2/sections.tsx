@@ -46,6 +46,7 @@ import {
 } from "simple-icons";
 import { Brand, Fill, GRAIN, Letters, ProjectIcon, SHORT, T, label, useMedia, useP, useReduce } from "./kit";
 import { printPosters } from "./posters";
+import { toggleLights, useLights } from "./lights";
 
 // Photos: drop them in public/me/ (see notes/juanmora.md for the shot list).
 // Until then the gradient under each one paints an empty lamp-lit room.
@@ -112,8 +113,8 @@ function useMouseX() {
     addEventListener("pointermove", f);
     return () => removeEventListener("pointermove", f);
   }, [mx]);
-  // his measured follow: ~55% of the way in 130ms, then a soft settle with a tiny wobble
-  return useSpring(mx, { stiffness: 200, damping: 24 });
+  // keeps up with the hand: most of the way in ~80ms, a small lively overshoot, settled in ~0.4s
+  return useSpring(mx, { stiffness: 520, damping: 30, mass: 0.6 });
 }
 
 function Reel({ posters, m }: { posters: string[]; m: MotionValue<number> }) {
@@ -357,21 +358,68 @@ function Tagline() {
   )));
 }
 
-// One real-looking still of me at the desk (it replaced an AI video loop whose face drifted).
-// The LCP element: eager, high priority. Phones crop a tall strip, so `sizes` asks for the big file there.
+// The photo's box: a 3:2 box that covers the hero the way object-cover would, focus at 50% 35% (the face).
+// So a % inside it is a fixed spot on the photo at every viewport: the switch on the wall.
+const ROOM_BOX = "absolute top-[35%] left-1/2 aspect-[3/2] w-[max(100cqw,150cqh)] -translate-x-1/2 -translate-y-[35%]";
+
+// One real-looking still of me at the desk (it replaced an AI video loop whose face drifted), and the same
+// shot at night, lit only by the laptop, on top of it (page.tsx fades it in when the lights go off).
+// The lit one is the LCP element: eager, high priority. The night one is lazy (50 KB, still fetched since it
+// is in view, so the first flip is instant); with the lights already off, layout.tsx preloads it at high
+// priority and the loader waits for it. Phones crop a tall strip, so `sizes` asks for the big file there.
 function HeroStill() {
+  const sizes = "(max-width: 767px) 330vw, 100vw"; // layout.tsx's night preload repeats it
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      data-hero
-      src="/me/hero/still-1920.webp"
-      srcSet="/me/hero/still-1920.webp 1920w, /me/hero/still-2880.webp 2880w"
-      sizes="(max-width: 767px) 330vw, 100vw"
-      alt=""
-      fetchPriority="high"
-      decoding="async"
-      className="absolute inset-0 size-full object-cover object-[50%_35%] md:object-[center_35%]" /* phones: face centred */
-    />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        data-hero
+        src="/me/hero/still-1920.webp"
+        srcSet="/me/hero/still-1920.webp 1920w, /me/hero/still-2880.webp 2880w"
+        sizes={sizes}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 size-full"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        data-night
+        src="/me/hero/night-1920.webp"
+        srcSet="/me/hero/night-1920.webp 1920w, /me/hero/night-2880.webp 2880w"
+        sizes={sizes}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="night absolute inset-0 size-full"
+      />
+    </>
+  );
+}
+
+// The real switch on the wall in the photo (x 28.2-30.9%, y 26.4-30.2%). Phones crop it out, so it is
+// md and up; phones use the header's. The note by it shows once, until the first flip (page.tsx .hint).
+function WallSwitch() {
+  const off = useLights();
+  return (
+    <>
+      <button
+        type="button"
+        aria-pressed={off}
+        aria-label={off ? "Turn the lights on" : "Turn the lights off"}
+        onClick={(e) => toggleLights(e.currentTarget)}
+        className="pointer-events-auto absolute top-[26.4%] left-[28.2%] h-[3.8%] w-[2.7%] cursor-pointer rounded-[3px] outline-offset-4 focus-visible:outline-[var(--wall)]! before:absolute before:-inset-[35%] before:rounded-[40%] before:bg-[radial-gradient(closest-side,rgb(255_222_160/.34),rgb(255_222_160/.1)_45%,transparent_75%)] before:opacity-0 before:mix-blend-screen before:transition-opacity before:duration-300 before:content-[''] after:absolute after:top-1/2 after:left-1/2 after:size-[max(100%,44px)] after:-translate-1/2 after:content-[''] hover:before:opacity-100 focus-visible:before:opacity-100"
+      />
+      <div aria-hidden className="hint absolute top-[31.2%] right-[71.6%] flex flex-col items-end text-[var(--wall)]">
+        <svg width="64" height="44" viewBox="0 0 64 44" className="overflow-visible" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 42C14 28 30 22 58 6" />
+          <path d="M46.3 8.5 58 6l-4.3 9" />
+        </svg>
+        <p style={{ fontFamily: "var(--font-hand)" }} className="-mt-1 mr-8 -rotate-3 text-[clamp(1.3rem,1.75vw,1.8rem)] leading-none font-bold whitespace-nowrap">
+          try the switch
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -383,10 +431,11 @@ export function Hero({ posters }: { posters: string[] }) {
   const scale = useTransform(p, [0, 1], [1.06, 1.16]);
   const nameY = useTransform(p, [0, 1], ["0%", "-60%"]);
   const m = useMouseX();
-  // ponytail: width range kept narrow so both words always read as one face
-  const left = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [88, 108])}`;
-  const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [108, 88])}`;
-  const tagR = useTransform(m, [0, 1], [-18, 18]);
+  // the name breathes with the mouse: one word narrows as the other widens (Archivo's wdth axis, 62 to 125)
+  const left = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [70, 122])}`;
+  const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [122, 70])}`;
+  const tagR = useTransform(m, [0, 1], [-44, 22]); // less room on the right: the keychains stay clear of the edge
+  const par = reduce ? { y: 0, scale: 1.06 } : { y, scale };
 
   return (
     <section
@@ -395,12 +444,14 @@ export function Hero({ posters }: { posters: string[] }) {
       data-dark
       className="relative h-[100svh] min-h-[600px] overflow-hidden bg-[var(--night)] text-[var(--acc)]"
     >
-      {/* the photo: me at the desk on an ordinary evening, graded like film */}
+      {/* the photo: me at the desk on an ordinary evening, graded like film. data-room flickers on a flip (lights.ts) */}
       <motion.div
-        style={reduce ? { y: 0, scale: 1.06 } : { y, scale }}
-        className="absolute inset-0 [filter:contrast(1.08)_saturate(.9)]"
+        style={par}
+        className="absolute inset-0 [container-type:size] [filter:contrast(1.08)_saturate(.9)]"
       >
-        <HeroStill />
+        <div data-room className={ROOM_BOX}>
+          <HeroStill />
+        </div>
       </motion.div>
       {/* a light film grain over the photo */}
       <div
@@ -410,19 +461,26 @@ export function Hero({ posters }: { posters: string[] }) {
       />
       {/* the grade: warmth that keeps the blacks, a lamp-coloured vignette and a fade into the night  */}
       {/* the saffron warmth stays on the room and fades out over the face, so skin keeps its own colour */}
-      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light [mask-image:radial-gradient(18%_24%_at_49%_33%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_18%_at_50%_33%,transparent_35%,black_100%)]" />
+      {/* lights off: barely any, so the night shot stays cool and screen-lit */}
+      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light transition-opacity duration-400 [html[data-theme=dark]_&]:opacity-10 [mask-image:radial-gradient(18%_24%_at_49%_33%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_18%_at_50%_33%,transparent_35%,black_100%)]" />
       {/* soft shade along the top, so the header reads over the bright wall */}
       <div className="absolute inset-x-0 top-0 h-[26%] bg-[linear-gradient(rgb(28_14_4/.72),transparent)]" />
       {/* and a little more over the bright wall in the top right corner, where the contact links sit */}
       <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(55%_120%_at_88%_0%,rgb(28_14_4/.55),transparent_70%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_55%_38%,transparent_45%,color-mix(in_srgb,var(--acc2)_35%,var(--night))_100%)] opacity-80 mix-blend-multiply" />
       <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,color-mix(in_srgb,var(--night)_70%,transparent))]" />
+      {/* the switch and its note, over the grade, in a copy of the photo's box that moves with it */}
+      <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden">
+        <div className={ROOM_BOX}>
+          <WallSwitch />
+        </div>
+      </motion.div>
 
       {/* three sizes only: the name, this tagline (about half the name), and one small label size.
           The role lives once, in the bottom row. The tagline leans away from the mouse. */}
       <motion.p
         style={{ x: tagR, fontFamily: MOMO }}
-        className="absolute top-[60%] right-5 text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[color-mix(in_srgb,var(--night)_82%,var(--acc2))] md:top-[19%] md:right-12 md:text-[5vw]"
+        className="absolute top-[60%] right-5 text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[var(--wall)] md:top-[19%] md:right-12 md:text-[5vw]"
       >
         <Tagline />
       </motion.p>
@@ -552,7 +610,10 @@ const SHAPES: Shape[] = [
 ];
 
 const SOFT =
-  "radial-gradient(130% 130% at 28% 24%, #fdfbf8 0%, #d9d3cd 26%, color-mix(in srgb, var(--acc) 50%, #cfc8c1) 48%, var(--acc) 74%, var(--acc2) 100%)";
+  "radial-gradient(130% 130% at 28% 24%, var(--s0) 0%, var(--s1) 26%, color-mix(in srgb, var(--acc) 50%, var(--s2)) 48%, var(--acc) 74%, var(--acc2) 100%)";
+// lit: cream highlights. Lights off: the same shapes in warm shadow, the lamp still on their saffron side.
+const SHADE =
+  "[--s0:#fdfbf8] [--s1:#d9d3cd] [--s2:#cfc8c1] [[data-theme=dark]_&]:[--s0:#7d5b38] [[data-theme=dark]_&]:[--s1:#3a2a1d] [[data-theme=dark]_&]:[--s2:#3a2a1d]";
 
 function ShapeEl({ s, p, still }: { s: Shape; p: MotionValue<number>; still: boolean }) {
   const y = useTransform(p, [0, 1], ["0vw", `${s.v}vw`]);
@@ -587,7 +648,7 @@ function ShapeEl({ s, p, still }: { s: Shape; p: MotionValue<number>; still: boo
       {s.icon && (
         <svg
           viewBox="0 0 40 40"
-          className="w-[38%] fill-none stroke-white/75"
+          className="w-[38%] fill-none stroke-white/75 [[data-theme=dark]_&]:stroke-[rgb(255_236_200/.75)]"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -607,7 +668,7 @@ function Shapes() {
   const p = useP(ref, ["start end", "end start"]);
   const still = useReduce();
   return (
-    <section ref={ref} data-shapes aria-hidden className="relative h-[62.5vw]">
+    <section ref={ref} data-shapes aria-hidden className={`relative h-[62.5vw] ${SHADE}`}>
       {SHAPES.map((s, i) => (
         <ShapeEl key={i} s={s} p={p} still={still} />
       ))}
@@ -788,18 +849,20 @@ export function Story() {
 /* ── Stack: two rivers of names, then where each one shipped ─────── */
 
 // Brand marks (simple-icons, CC0) in their own colours. The black ones (Next.js, Three.js) follow the
-// text colour; React's and Tailwind's pale cyans are deepened so they still read on paper.
+// text colour; React's and Tailwind's pale cyans are deepened so they still read on paper. Lights off, the two
+// cyans go back to their own brand hex and Prisma's near-black mark follows the text, like Next.js.
 const LOGOS: Record<string, SimpleIcon> = {
   typescript: siTypescript, react: siReact, nextdotjs: siNextdotjs, tailwindcss: siTailwindcss,
   nodedotjs: siNodedotjs, nestjs: siNestjs, laravel: siLaravel, postgresql: siPostgresql,
   mongodb: siMongodb, prisma: siPrisma, threedotjs: siThreedotjs, leaflet: siLeaflet, claude: siClaude,
 };
-const TONE: Record<string, string> = { nextdotjs: "currentColor", threedotjs: "currentColor", react: "#087EA4", tailwindcss: "#0891B2" };
+const TONE: Record<string, string> = { nextdotjs: "currentColor", threedotjs: "currentColor", react: "var(--react)", tailwindcss: "var(--tw)", prisma: "var(--prisma)" };
+const TONES = "[--react:#087EA4] [--tw:#0891B2] [--prisma:#2D3748] [[data-theme=dark]_&]:[--react:#61DAFB] [[data-theme=dark]_&]:[--tw:#06B6D4] [[data-theme=dark]_&]:[--prisma:currentColor]";
 function Logo({ icon, className }: { icon: string; className: string }) {
   const s = LOGOS[icon];
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`}>
-      <path fill={TONE[icon] ?? `#${s.hex}`} d={s.path} />
+      <path style={{ fill: TONE[icon] ?? `#${s.hex}` }} d={s.path} />
     </svg>
   );
 }
@@ -875,7 +938,7 @@ export function Stack() {
   const ref = useRef<HTMLDivElement>(null);
   const p = useP(ref, ["start end", "end start"]);
   return (
-    <section id="stack" aria-labelledby="stack-h" className="overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
+    <section id="stack" aria-labelledby="stack-h" className={`overflow-hidden bg-[var(--paper)] text-[var(--ink)] ${TONES}`}>
       <div ref={ref} className="py-[10vh] text-[clamp(3rem,9vw,9.5rem)] leading-[1] tracking-[-0.04em]">
         <River p={p} dir={1} />
         <div className="text-[var(--mute)]">
@@ -1078,12 +1141,14 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="bg-[var(--acc)] px-3 py-16 md:px-10 md:py-24"
+      // lights off: the saffron wall goes dark and the card becomes the lamp. Its type is ink mixed with saffron,
+      // so it turns warm cream by itself.
+      className="bg-[var(--acc)] px-3 py-16 md:px-10 md:py-24 [[data-theme=dark]_&]:bg-[var(--paper)]"
     >
       <a
         href={`mailto:${profile.email}`}
         aria-label="Let's build something people actually use. Email me."
-        className="group block rounded-[clamp(28px,3vw,48px)] border border-black/10 p-7 shadow-[inset_0_0_120px_rgba(255,255,255,.35)] md:p-14"
+        className="group block rounded-[clamp(28px,3vw,48px)] border border-black/10 p-7 shadow-[inset_0_0_120px_rgba(255,255,255,.35)] md:p-14 [[data-theme=dark]_&]:border-[var(--acc)]/25 [[data-theme=dark]_&]:bg-[var(--sheet)] [[data-theme=dark]_&]:bg-[radial-gradient(90%_130%_at_0%_0%,rgb(255_200_97/.12),transparent_60%)] [[data-theme=dark]_&]:shadow-[inset_0_0_120px_rgb(255_200_97/.14),0_40px_80px_-40px_rgb(0_0_0/.8)]"
       >
         <h2 className="text-[clamp(2.6rem,5.8vw,6.4rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-[color-mix(in_srgb,var(--ink)_70%,var(--acc))]">
           Let&apos;s build
@@ -1096,7 +1161,7 @@ export function Contact() {
           From solo MVPs to platforms with thousands of users. In fluent English
           (IELTS 7.0) or Uzbek.
         </p>
-        <div className="mt-14 flex items-center justify-between border-t border-black/10 pt-8 text-[color-mix(in_srgb,var(--ink)_70%,var(--acc))]">
+        <div className="mt-14 flex items-center justify-between border-t border-black/10 pt-8 [[data-theme=dark]_&]:border-[var(--acc)]/20 text-[color-mix(in_srgb,var(--ink)_70%,var(--acc))]">
           <svg
             viewBox="0 0 48 32"
             className="w-12 fill-none stroke-current transition-transform duration-500 group-hover:translate-x-4"

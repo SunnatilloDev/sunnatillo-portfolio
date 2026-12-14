@@ -29,8 +29,15 @@ const ROLE: Record<string, ReactNode> = {
   HRHub: "The API behind its employee app. Full-stack.",
   Durbin: "CRM and HR for private schools. Team of ten.",
 };
-// back to front: paper gets a touch warmer the deeper it sits in the folder's shade
-const TONE = ["#fffaf3", "#fbf4e9", "#f7eedf", "#f3e7d4"];
+// back to front: paper gets a touch warmer the deeper it sits in the folder's shade.
+// The tones are vars on the section (LIGHTS), so the lights-off room can swap them.
+const TONE = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)"];
+// lit: cream stock. Lights off: the same sheets in warm shadow, still a step apart and warmer to the front.
+// Literal strings: Tailwind reads them.
+const LIGHTS =
+  "[--t0:#fffaf3] [--t1:#fbf4e9] [--t2:#f7eedf] [--t3:#f3e7d4] [--drawer:#f6eee1] [--fold:#ece2d2] " +
+  "[[data-theme=dark]_&]:[--t0:#2c231c] [[data-theme=dark]_&]:[--t1:#2a2019] [[data-theme=dark]_&]:[--t2:#281e17] [[data-theme=dark]_&]:[--t3:#261c14] " +
+  "[[data-theme=dark]_&]:[--drawer:#221a14] [[data-theme=dark]_&]:[--fold:#352a21]";
 const TAB_X = [1, 25.5, 50, 74.5]; // % of the divider width
 const SKEW = [-0.4, 0.25, -0.15, 0.35]; // deg: nothing in a real folder sits square
 
@@ -73,7 +80,7 @@ function Divider({
       onPointerLeave={() => setActive(null)}
       onFocus={() => setActive(i)}
       onBlur={() => setActive(null)}
-      className="group absolute inset-x-[3%] bottom-0 h-[88%] rounded-[6px] shadow-[0_-1px_0_rgb(46_42_39/.05),0_-8px_14px_-10px_rgb(70_35_0/.24)] outline-none"
+      className="group absolute inset-x-[3%] bottom-0 h-[88%] rounded-[6px] shadow-[0_-1px_0_color-mix(in_srgb,var(--ink)_5%,transparent),0_-8px_14px_-10px_rgb(70_35_0/.24)] outline-none"
     >
       <span
         style={{ left: `${TAB_X[i]}%`, background: tone }}
@@ -134,7 +141,7 @@ export function Folder() {
     <section
       ref={ref}
       aria-labelledby="folder-title"
-      className="relative z-[1] bg-[var(--desk)]"
+      className={`relative z-[1] bg-[var(--desk)] ${LIGHTS}`}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || reduce) return;
         sx.set(e.clientX / innerWidth - 0.5);
@@ -151,7 +158,7 @@ export function Folder() {
         <motion.p
           aria-hidden
           style={{ x: workX, y: "-50%" }}
-          className="pointer-events-none absolute max-md:hidden inset-x-0 top-[54%] text-center text-[46vw] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-[color-mix(in_srgb,var(--acc)_18%,var(--paper))] select-none"
+          className="pointer-events-none absolute max-md:hidden inset-x-0 top-[54%] text-center text-[46vw] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap text-[color-mix(in_srgb,var(--acc)_18%,var(--paper))] select-none [[data-theme=dark]_&]:text-[color-mix(in_srgb,var(--acc)_8%,var(--paper))]"
         >
           Work
         </motion.p>
@@ -197,7 +204,7 @@ export function Folder() {
                   key={k}
                   aria-hidden
                   style={{ top: `calc(9% + ${k * 3}px)`, left: `calc(5% + ${k * 3}px)`, right: `calc(5% + ${(2 - k) * 3}px)` }}
-                  className="absolute bottom-0 rounded-t-[5px] bg-[#f6eee1] shadow-[0_-1px_0_rgb(70_35_0/.10)]"
+                  className="absolute bottom-0 rounded-t-[5px] bg-[var(--drawer)] shadow-[0_-1px_0_rgb(70_35_0/.10)]"
                 />
               ))}
 
@@ -239,7 +246,7 @@ export function Folder() {
                     Sunnatillo R.
                   </span>
                 </span>
-                <span className="absolute top-0 right-0 size-[11px] rounded-bl-[3px] bg-[linear-gradient(225deg,transparent_50%,#ece2d2_50%)]" />
+                <span className="absolute top-0 right-0 size-[11px] rounded-bl-[3px] bg-[linear-gradient(225deg,transparent_50%,var(--fold)_50%)]" />
               </span>
             </motion.a>
           </motion.div>
