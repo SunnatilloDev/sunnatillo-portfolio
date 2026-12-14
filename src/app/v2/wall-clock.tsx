@@ -34,6 +34,26 @@ export function WallClock({ on }: { on: boolean }) {
   const [now, setNow] = useState<number | null>(null);
   // back on screen after a pause: the hands jump to the time instead of spinning round to it
   const [snap, setSnap] = useState(true);
+  // first visit (page.tsx): the hands wait at twelve in the dark, then wind round to the time once the light is on
+  const [wind, setWind] = useState<"hold" | "go" | null>(null);
+  useEffect(() => {
+    const cam = ref.current?.parentElement?.getAnimations().find((a) => (a as CSSAnimation).animationName === "cam");
+    if (!cam || reduce) return;
+    setWind("hold");
+    let t = 0;
+    // ponytail: polls the camera's clock every 100 ms for the second or two it takes
+    const id = setInterval(() => {
+      // the light catches about 0.6 s into the camera move
+      if (cam.playState === "paused" || Number(cam.currentTime ?? 0) < 750) return;
+      clearInterval(id);
+      setWind("go");
+      t = window.setTimeout(() => setWind(null), 1600);
+    }, 100);
+    return () => {
+      clearInterval(id);
+      clearTimeout(t);
+    };
+  }, [reduce]);
   // angles count on from a fixed start instead of wrapping, so 59 to 0 never spins back
   // and the sweep to your time turns straight there, hours and all
   const [t0] = useState(() => Math.floor(Date.now() / 3_600_000) * 3600);
@@ -66,8 +86,11 @@ export function WallClock({ on }: { on: boolean }) {
   const mn = s / 10;
   const sc = now === null ? 0 : Math.floor(now - t0) * 6;
   // the sweep is slow enough to follow
-  const sweep = reduce || snap ? "" : "transition-transform duration-[1400ms] ease-[cubic-bezier(.6,0,.2,1)]";
-  const step = snap ? "" : TICK;
+  const WIND = "transition-transform duration-[1400ms] ease-[cubic-bezier(.6,0,.2,1)]";
+  const sweep = wind === "go" ? WIND : reduce || snap ? "" : WIND;
+  const step = wind === "go" ? WIND : snap ? "" : TICK;
+  // holding: each hand at twelve, on the full turn just below its angle, so the wind is less than a turn
+  const z = (a: number) => (wind === "hold" ? a - (a % 360) : a);
 
   return (
     <div
@@ -87,15 +110,15 @@ export function WallClock({ on }: { on: boolean }) {
           </filter>
         </defs>
         <g transform="translate(1.8 3.4)" filter="url(#wc-soft)" fill="#1a0b02" opacity=".5">
-          <path d={HOUR} fillRule="evenodd" style={turn(hr)} className={sweep} />
-          <path d={MIN} fillRule="evenodd" style={turn(mn)} className={sweep} />
-          {!reduce && <path d="M-.5 22H.5L.35 -80H-.35Z" style={turn(sc)} className={step} />}
+          <path d={HOUR} fillRule="evenodd" style={turn(z(hr))} className={sweep} />
+          <path d={MIN} fillRule="evenodd" style={turn(z(mn))} className={sweep} />
+          {!reduce && <path d="M-.5 22H.5L.35 -80H-.35Z" style={turn(z(sc))} className={step} />}
         </g>
         <g filter="url(#wc-lens)">
-          <path d={HOUR} fillRule="evenodd" fill="#140f0c" style={turn(hr)} className={sweep} />
-          <path d={MIN} fillRule="evenodd" fill="#140f0c" style={turn(mn)} className={sweep} />
+          <path d={HOUR} fillRule="evenodd" fill="#140f0c" style={turn(z(hr))} className={sweep} />
+          <path d={MIN} fillRule="evenodd" fill="#140f0c" style={turn(z(mn))} className={sweep} />
           {!reduce && (
-            <g style={turn(sc)} className={step}>
+            <g style={turn(z(sc))} className={step}>
               <path d="M-.55 24H.55L.38 -82H-.38Z" fill={BRASS} />
               <circle cy="17" r="2.6" fill={BRASS} />
             </g>

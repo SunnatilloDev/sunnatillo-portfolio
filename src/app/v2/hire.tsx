@@ -108,7 +108,7 @@ export function HireFlow({ slot }: { slot: RefObject<HTMLElement | null> }) {
       raf ||= requestAnimationFrame(frame);
     };
     const onEvent = () => kick();
-    kick(4000); // the hero's own entrance
+    kick(6000); // the hero's own entrance (with the first-visit intro, page.tsx)
     addEventListener("scroll", onEvent, { passive: true });
     addEventListener("pointermove", onEvent, { passive: true });
     addEventListener("resize", onEvent);

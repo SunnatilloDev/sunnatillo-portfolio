@@ -39,28 +39,57 @@ html[data-tried] .hint{display:none}
 @keyframes rise{to{opacity:1;transform:none}}
 .up>span{display:inline-block;transform:translateY(110%);animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes up{to{transform:none}}
-/* the loader: the hero's own night, the S tile and a hello in the hand. It leaves like a lamp coming on:
-   the light opens from where I sit in the hero out to the glowing frame (same glow as the page's).
-   html[data-ld] (layout.tsx) is the one signal: on = loading, out = leaving; the hero's .rise/.up and
-   the header wait for it. Phones and repeat visits get no loader. Backstops: no script = no loader,
-   a stuck script = gone at 1.6 s. */
-@property --ld-r{syntax:'<percentage>';inherits:false;initial-value:-30%}
-.ld{--at:45% 32%;box-shadow:inset 0 2px 30px var(--glowA),inset 0 2px 130px 8px var(--glowB);
-  -webkit-mask:radial-gradient(circle at var(--at),transparent var(--ld-r),#000 calc(var(--ld-r) + 30%));
-  mask:radial-gradient(circle at var(--at),transparent var(--ld-r),#000 calc(var(--ld-r) + 30%));animation:ldGone 0s 1.6s forwards}
-@media (max-width:767px){.ld{--at:56% 34%}}
+/* the first visit, about two seconds (layout.tsx runs it): the room is dark and a hello is written in the hand
+   while the photo loads. Then my face comes up in the laptop's light, the switch on the wall catches and the
+   room light flickers on (the same two dips as the real switch, lights.ts), the frame's glow with it, while
+   the camera eases back from a push-in. The type follows: the role, the name opening out from narrow, the
+   strip opening from its middle, the clock winding from twelve to the time (wall-clock.tsx), Hire me.
+   html[data-ld] is the one signal: on = loading (everything waits), out = go (layout.tsx moves the type's
+   clocks so the name lands 0.9 s after go). Repeat visits in a session, reloads and #links skip it.
+   Lights-off visitors get no flicker: the dark just lifts. Backstops: no script = no loader, stuck = gone at 1.6 s. */
+@property --ld-r{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --ld-a{syntax:'<number>';inherits:false;initial-value:1}
+.ld{--at:47% 40%;
+  /* a wide soft pool, not a spotlight: the screen lights my face and the sweater, and fades into the room */
+  -webkit-mask:radial-gradient(ellipse 34% 48% at var(--at),rgb(0 0 0/var(--ld-a)) var(--ld-r),#000 calc(var(--ld-r) + 75%));
+  mask:radial-gradient(ellipse 34% 48% at var(--at),rgb(0 0 0/var(--ld-a)) var(--ld-r),#000 calc(var(--ld-r) + 75%));animation:ldGone 0s 1.6s forwards}
+@media (max-width:767px){.ld{--at:50% 36%;
+  -webkit-mask:radial-gradient(ellipse 70% 34% at var(--at),rgb(0 0 0/var(--ld-a)) var(--ld-r),#000 calc(var(--ld-r) + 75%));
+  mask:radial-gradient(ellipse 70% 34% at var(--at),rgb(0 0 0/var(--ld-a)) var(--ld-r),#000 calc(var(--ld-r) + 75%))}}
 .ld-in{animation:ldIn .35s cubic-bezier(.2,.75,.2,1) both}
 .ld-hi{clip-path:inset(0 100% 0 0);animation:ldWrite .4s .05s cubic-bezier(.45,.05,.4,1) forwards}
 html[data-ld=out] .ld-hi{animation:none;clip-path:none}
-html[data-ld=out] .ld{pointer-events:none;animation:ldOpen .5s cubic-bezier(.5,0,.3,1) forwards}
+html[data-ld=out] .ld{pointer-events:none;animation:ldOn 1s forwards}
+html[data-ld=out][data-theme=dark] .ld{animation:ldLift 1s cubic-bezier(.5,0,.3,1) forwards}
 html[data-ld=out] .ld-in{animation:ldAway .3s cubic-bezier(.5,0,.75,0) forwards}
-html[data-ld=on] :is(.rise,.up>span,.hdr-drop){animation-play-state:paused}
+/* the camera eases back from a push-in on my face; all three copies of the photo's box move together */
+html[data-ld] .intro-cam{transform-origin:49% 37%;animation:cam 2.4s cubic-bezier(.16,1,.3,1) both}
+/* the room overexposes for a beat as the light catches, like eyes adjusting */
+html[data-ld]:not([data-theme=dark]) [data-room].intro-cam{animation:cam 2.4s cubic-bezier(.16,1,.3,1) both,expo 1.7s ease-out both}
+html[data-ld] .intro-glow{animation:glowOn 1s both}
+html[data-ld][data-theme=dark] .intro-glow{animation:ldIn 1s .4s both}
+/* the name opens out from Archivo's narrowest (the mouse's width takes over after), the strip from its middle */
+.wdth-in{animation:wdthIn 1.5s 1.45s cubic-bezier(.2,.8,.2,1) backwards}
+.reel-open{animation:reelOpen 1s 1.8s cubic-bezier(.7,0,.2,1) both}
+html[data-ld=on] :is(.rise,.up>span,.hdr-drop,.wdth-in,.reel-open,.intro-cam,.intro-glow){animation-play-state:paused}
 html:not([data-ld]) .ld{display:none}
-html:not([data-ld]) :is(.rise,.up>span,.hdr-drop){animation-delay:0s!important}
+html:not([data-ld]) :is(.rise,.up>span,.hdr-drop,.wdth-in,.reel-open){animation-delay:0s!important}
 @keyframes ldIn{from{opacity:0;transform:scale(.92)}}
 @keyframes ldWrite{to{clip-path:inset(0)}}
 @keyframes ldAway{to{opacity:0;transform:translateY(-10px) scale(1.04)}}
-@keyframes ldOpen{55%{opacity:1}to{--ld-r:130%;opacity:0;visibility:hidden}}
+/* 0 to .5 s my face in the screen's light; .57 s the light catches, dips twice, holds */
+@keyframes ldOn{0%{--ld-r:0%;--ld-a:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  50%{--ld-r:12%;--ld-a:.38;opacity:1;animation-timing-function:steps(1,end)}
+  57%{opacity:0;animation-timing-function:steps(1,end)}61%{opacity:.82;animation-timing-function:steps(1,end)}
+  66%{opacity:.08;animation-timing-function:steps(1,end)}70%{opacity:.55;animation-timing-function:linear}
+  80%,99%{opacity:0;visibility:visible}to{opacity:0;visibility:hidden}}
+@keyframes ldLift{0%{--ld-r:0%;--ld-a:1}45%{--ld-r:12%;--ld-a:.38;opacity:1}to{--ld-r:80%;--ld-a:0;opacity:0;visibility:hidden}}
+@keyframes glowOn{0%,56%{opacity:0;animation-timing-function:steps(1,end)}57%{opacity:1;animation-timing-function:steps(1,end)}
+  61%{opacity:.2;animation-timing-function:steps(1,end)}66%{opacity:1;animation-timing-function:steps(1,end)}70%{opacity:.5}80%,to{opacity:1}}
+@keyframes cam{from{transform:scale(1.14)}to{transform:none}}
+@keyframes expo{0%,32%{filter:none;animation-timing-function:steps(1,end)}34%{filter:brightness(1.45) saturate(1.08)}to{filter:none}}
+@keyframes wdthIn{from{font-variation-settings:'wdth' 62}}
+@keyframes reelOpen{from{clip-path:inset(0 50% 0 50% round .08em)}to{clip-path:inset(0 0 0 0 round .08em)}}
 @keyframes ldGone{to{visibility:hidden}}
 .roll{display:inline-flex;overflow:hidden;line-height:1.2}
 .roll>span{display:inline-block;text-shadow:0 1.2em currentColor;transition:transform .5s cubic-bezier(.6,0,.2,1)}
@@ -84,7 +113,7 @@ html[data-read=facts] .v3 [data-story],html:not([data-read=facts]) .v3 [data-fac
 .v3 [data-story],.v3 [data-facts]{animation:readIn .45s cubic-bezier(.2,.75,.2,1)}
 @keyframes readIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ld{display:none}
-  .rise,.up>span,.hdr-drop{animation:none;opacity:1;transform:none}
+  .rise,.up>span,.hdr-drop,.wdth-in,.reel-open,.intro-cam,.intro-glow{animation:none!important;opacity:1;transform:none;clip-path:none}
   .v3 [data-story],.v3 [data-facts]{animation:none}}
 `;
 
@@ -138,16 +167,12 @@ export default function V2() {
       <style>{CSS}</style>
 
       <div aria-hidden className="ld fixed inset-0 z-[90] grid place-items-center bg-[var(--night)]">
-        <div className="ld-in flex flex-col items-center gap-4" style={{ fontFamily: "var(--font-hand)" }}>
-          {/* the header's S tile, big */}
-          <span className="grid size-16 place-items-center rounded-[20px] bg-[#1e1916] pt-0.5 text-[46px] leading-none font-bold text-[var(--acc)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.25),0_18px_40px_-18px_rgb(255_200_97/.35)]">
-            S
-          </span>
-          <span className="ld-hi px-1 text-[26px] leading-none font-medium text-[color-mix(in_srgb,var(--acc)_85%,transparent)]">hi, I’m Sunnatillo</span>
+        <div className="ld-in" style={{ fontFamily: "var(--font-hand)" }}>
+          <span className="ld-hi block px-1 text-[28px] leading-none font-medium text-[color-mix(in_srgb,var(--acc)_85%,transparent)]">hi, I’m Sunnatillo</span>
         </div>
       </div>
 
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]" style={{ boxShadow: "inset 0 2px 30px var(--glowA), inset 0 2px 130px 8px var(--glowB)" }} />
+      <div aria-hidden className="intro-glow pointer-events-none fixed inset-0 z-[60]" style={{ boxShadow: "inset 0 2px 30px var(--glowA), inset 0 2px 130px 8px var(--glowB)" }} />
 
       <Header />
 

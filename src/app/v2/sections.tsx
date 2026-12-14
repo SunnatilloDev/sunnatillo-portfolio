@@ -125,8 +125,7 @@ function Reel({ posters, m }: { posters: string[]; m: MotionValue<number> }) {
   useMotionValueEvent(m, "change", (v) => setK(Math.min(3, Math.floor(v * 4))));
   return (
     <span
-      className="rise relative -top-[0.3em] mx-[0.06em] inline-block h-[1em] min-w-[1.6em] flex-1 overflow-hidden rounded-[0.08em] bg-[var(--acc)] align-middle"
-      style={{ animationDelay: "2.2s" }}
+      className="reel-open relative -top-[0.3em] mx-[0.06em] inline-block h-[1em] min-w-[1.6em] flex-1 overflow-hidden rounded-[0.08em] bg-[var(--acc)] align-middle"
     >
       {[0, 1, 2, 3].map((i) => (
         <span
@@ -323,7 +322,7 @@ function Tagline() {
       key={line}
       aria-hidden
       className={`rise relative block ${line ? "z-[1]" : "z-[2] mt-[0.45em] md:landscape:mt-0"}`}
-      style={{ animationDelay: `${2.25 + line * 0.1}s` }}
+      style={{ animationDelay: `${1.95 + line * 0.08}s` }}
     >
       {[...text].map((c, at) => {
         const n = CHARMS.findIndex((g) => g.line === line && g.at === at);
@@ -430,7 +429,7 @@ export function Hero({ posters }: { posters: string[] }) {
         style={par}
         className="absolute inset-0 [container-type:size] [filter:contrast(1.08)_saturate(.9)] md:origin-[15%_85%]"
       >
-        <div data-room className={ROOM_BOX}>
+        <div data-room className={`intro-cam ${ROOM_BOX}`}>
           <HeroRoom dodge={dodge} />
           <WallClock on={clockOn} />
         </div>
@@ -453,7 +452,7 @@ export function Hero({ posters }: { posters: string[] }) {
       <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,color-mix(in_srgb,var(--night)_70%,transparent))]" />
       {/* the switch and its note, over the grade, in a copy of the photo's box that moves with it */}
       <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden md:origin-[15%_85%]">
-        <div className={ROOM_BOX}>
+        <div className={`intro-cam ${ROOM_BOX}`}>
           <WallSwitch />
           <ClockTouch on={clockOn} set={setClockOn} />
         </div>
@@ -469,16 +468,15 @@ export function Hero({ posters }: { posters: string[] }) {
       >
         <Tagline />
       </p>
-      {/* the sentence's first half, high on the window side (landscape desktops). White in difference blend:
-          each letter inverts what is behind it, dark on the lace, light on the window. It stays put (no lean)
-          and stops short of the light switch */}
+      {/* the headline, high on the window side (landscape desktops), in cream with a soft shadow so it reads
+          on the lace and on the window. It stops short of the light switch */}
       <p
         aria-hidden
         style={{ fontFamily: MOMO }}
         className="absolute top-[max(92px,8.5%)] left-10 hidden text-[5vw] leading-[0.92] font-normal tracking-[-0.015em] text-[#fbf1df] [text-shadow:0_1px_2px_rgb(40_20_0/.35),0_6px_28px_rgb(40_20_0/.45)] md:landscape:block"
       >
         {ROLE.map((text, i) => (
-          <span key={text} className="rise block" style={{ animationDelay: `${1.25 + i * 0.1}s` }}>
+          <span key={text} className="rise block" style={{ animationDelay: `${1.25 + i * 0.08}s` }}>
             {text}
           </span>
         ))}
@@ -493,7 +491,7 @@ export function Hero({ posters }: { posters: string[] }) {
           href={HIRE_HREF}
           data-hire
           className={`rise mb-[6vw] ml-[0.2vw] md:mb-[3.8vw] [html[data-hire=flow]_&]:invisible md:text-[17px] ${HIRE_PILL}`}
-          style={{ animationDelay: "2.4s" }}
+          style={{ animationDelay: "2.15s" }}
         >
           <HireLabel />
         </a>
@@ -504,14 +502,14 @@ export function Hero({ posters }: { posters: string[] }) {
         >
           <motion.span
             style={{ fontVariationSettings: left }}
-            className="origin-bottom scale-y-[1.4] whitespace-nowrap"
+            className="wdth-in origin-bottom scale-y-[1.4] whitespace-nowrap"
           >
             <Letters text="Sunnatillo" delay={1.45} />
           </motion.span>
           <Reel posters={posters} m={m} />
           <motion.span
             style={{ fontVariationSettings: right }}
-            className="origin-bottom scale-y-[1.4] whitespace-nowrap"
+            className="wdth-in origin-bottom scale-y-[1.4] whitespace-nowrap [animation-delay:1.6s]"
           >
             <Letters text="Ruzmetov" delay={1.6} />
           </motion.span>
@@ -525,7 +523,7 @@ export function Hero({ posters }: { posters: string[] }) {
       </motion.div>
       {/* the piyola's steam and its warning, over the name, in a copy of the photo's box that moves with it */}
       <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden md:origin-[15%_85%]">
-        <div className={ROOM_BOX}>
+        <div className={`intro-cam ${ROOM_BOX}`}>
           <Tea dodge={dodge} />
         </div>
       </motion.div>
