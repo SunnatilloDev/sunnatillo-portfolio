@@ -52,7 +52,7 @@ function useSize(ref: RefObject<HTMLElement | null>) {
 
 // Points are % of the photo (not the mat), so an arrow can leave the print and come back in.
 type Pt = [number, number];
-type Side = "above" | "aboveL" | "below" | "left" | "right";
+type Side = "above" | "aboveL" | "aboveR" | "below" | "belowL" | "belowR" | "left" | "right";
 type Note = {
   s: Pt; // where the note sits and the arrow starts
   c: [Pt, Pt, Pt]; // the arrow: two control points, then the tip
@@ -76,11 +76,14 @@ type PrintDef = {
 const PLACE: Record<Side, string> = {
   above: "translate(-50%,calc(-100% - 6px))",
   aboveL: "translate(-14px,calc(-100% - 6px))",
+  aboveR: "translate(calc(-100% + 14px),calc(-100% - 6px))",
   below: "translate(-50%,6px)",
+  belowL: "translate(-14px,6px)",
+  belowR: "translate(calc(-100% + 14px),6px)",
   left: "translate(calc(-100% - 10px),-50%)",
   right: "translate(10px,-50%)",
 };
-const ALIGN: Record<Side, string> = { above: "text-center", aboveL: "text-left", below: "text-center", left: "text-right", right: "text-left" };
+const ALIGN: Record<Side, string> = { above: "text-center", aboveL: "text-left", aboveR: "text-right", below: "text-center", belowL: "text-left", belowR: "text-right", left: "text-right", right: "text-left" };
 
 const aside = (t: string) => (
   <span key={t} className="text-[0.8em] font-medium text-[var(--acc)]/80">
@@ -153,7 +156,7 @@ const LOGIN: PrintDef = {
 };
 const TEAM: PrintDef = {
   ph: PH.team,
-  alt: "The Durbin team in the meeting room. I'm standing at the back on the far left; our CEO is seated in the centre.",
+  alt: "The Durbin team in the meeting room. I'm standing at the back on the far left, next to the colleague I argued with most and my best friend in the hoodie. Seated: the team comedian, our CEO in the centre and our PM on the right.",
   cap: "The Durbin team.",
   tilt: 0.6,
   drift: 1.5,
@@ -161,10 +164,34 @@ const TEAM: PrintDef = {
   sizes: "(min-width:768px) 680px, 92vw",
   notes: [
     {
-      m: { s: [5, -6], c: [[12, 6], [21, 17], [me[0] - 4, me[1] - 3]], side: "aboveL", lines: ["me, back when I was bald", aside("(jk, buzz cut)")], r: -2, big: true },
+      m: { s: [5, -6], c: [[12, 6], [21, 17], [me[0] - 4, me[1] - 3]], side: "aboveL", lines: ["me, back when", "I was bald", aside("(jk, buzz cut)")], r: -2, big: true },
       d: { s: [-5, 21], c: [[5, 12], [17, 19], [me[0] - 5, me[1] - 2]], side: "left", lines: ["me, back when", "I was bald", aside("(jk, buzz cut)")], r: -3, big: true },
     },
-    { m: { s: [ceo[0] + 8, 113], c: [[ceo[0] + 15, 101], [ceo[0] + 6, 86], [ceo[0] + 1, ceo[1] + 17]], side: "below", lines: ["our CEO.", "front and centre, as it should be"], r: -1.5, big: true } },
+    {
+      m: { s: [ceo[0] + 8, 113], c: [[ceo[0] + 15, 101], [ceo[0] + 6, 86], [ceo[0] + 1, ceo[1] + 17]], side: "below", lines: ["our CEO.", "front and centre,", "as it should be"], r: -1.5, big: true },
+      d: { s: [ceo[0] + 8, 113], c: [[ceo[0] + 15, 101], [ceo[0] + 6, 86], [ceo[0] + 1, ceo[1] + 17]], side: "below", lines: ["our CEO.", "front and centre, as it should be"], r: -1.5, big: true },
+    },
+    // ponytail: face points measured by eye on team.jpg; move them with the photo if it is ever re-cropped
+    {
+      // back row, middle
+      m: { s: [50, -44], c: [[49, -24], [52, 4], [50, 23]], side: "above", lines: ["we argued about everything.", aside("he was wrong. but funny.")], r: 1.5 },
+      d: { s: [105, 3], c: [[95, 0], [66, 4], [54, 21]], side: "right", lines: ["we argued", "about everything.", aside("he was wrong."), aside("but funny.")], r: 1.5 },
+    },
+    {
+      // back row, hoodie
+      m: { s: [95, -6], c: [[92, 6], [80, 15], [72, 26]], side: "aboveR", lines: ["my best friend.", "why I never", "burned out", aside("we talked so much,"), aside("the team nearly did")], r: 2 },
+      d: { s: [105, 37], c: [[96, 40], [82, 36], [72, 30]], side: "right", lines: ["my best friend.", "the reason I", "never burned out.", aside("we talked so much,"), aside("the team nearly did")], r: 2 },
+    },
+    {
+      // seated, right
+      m: { s: [96, 133], c: [[99, 112], [97, 80], [87, 60]], side: "belowR", lines: ["our PM.", "worst taste in music", aside("I survived it. barely.")], r: -2 },
+      d: { s: [105, 72], c: [[97, 78], [90, 72], [86, 58]], side: "right", lines: ["our PM.", "worst music taste", "in the building.", aside("I survived it. barely.")], r: -2 },
+    },
+    {
+      // seated, left
+      m: { s: [4, 152], c: [[-2, 128], [0, 84], [15, 62]], side: "belowL", lines: ["the team comedian.", "our standups were", "actual stand-up"], r: 2 },
+      d: { s: [-5, 66], c: [[3, 73], [11, 70], [16, 61]], side: "left", lines: ["the team comedian.", "our standups were", "actual stand-up"], r: -2 },
+    },
   ],
 };
 
@@ -313,7 +340,7 @@ function PhotoStory() {
             I built it with.
           </Fill>
         </h3>
-        <Print d={TEAM} className="mt-[16vh] w-full md:mt-[14vh] md:ml-[28%] md:w-[min(50vw,680px)]" />
+        <Print d={TEAM} className="mt-[64vw] mb-[40vw] w-full md:mt-[14vh] md:mb-0 md:ml-[28%] md:w-[min(50vw,680px)]" />
       </div>
     </div>
   );
