@@ -28,6 +28,7 @@ import {
   GRAIN,
   NextLink,
   Opener,
+  Out,
   PAPER_SHADOW,
   Sheet,
   T,
@@ -63,7 +64,7 @@ export const META: ChapterMeta = {
       rel="noreferrer"
       className="underline decoration-[var(--acc)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--ink)]"
     >
-      {HOST} ↗
+      {HOST} <Out />
     </a>,
   ],
 };

@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import { motion, useMotionValue } from "framer-motion";
 import { github, otherWork, profile } from "@/lib/content";
-import { Brand, Fill, T, enter, label, useP, useReduce } from "../kit";
+import { Brand, Fill, Out, T, enter, label, useP, useReduce } from "../kit";
 
 const GH = profile.socials.find((s) => s.label === "GitHub")!.href;
 const [CONTRIB, REPOS, SINCE] = github;
@@ -55,7 +55,7 @@ export function Colophon() {
             See my GitHub
           </span>
           <span aria-hidden className="grid size-8 place-items-center rounded-full bg-[var(--acc)] text-[var(--night)] transition-transform duration-300 group-hover:rotate-45">
-            ↗
+            <Out />
           </span>
         </a>
       </div>
@@ -75,7 +75,8 @@ export function Colophon() {
                 <span className={`flex shrink-0 items-center gap-1.5 ${T.meta} text-[var(--ink)]/70`}>
                   <span className="max-md:hidden">{new URL(w.href).host}</span>
                   <span aria-hidden className="inline-block text-[var(--acc2)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                    ↗
+                    {/* alone on a phone (no host beside it), so bigger there */}
+                    <Out className="size-[1.15em] md:size-[0.75em]" />
                   </span>
                 </span>
               )}

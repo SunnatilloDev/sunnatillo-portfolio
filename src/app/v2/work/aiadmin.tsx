@@ -8,7 +8,7 @@ import { useRef, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { projects, selected } from "@/lib/content";
-import { Brand, Named, Fill, NextLink, Opener, ProjectIcon, SHORT, Sheet, T, Visit, useMedia, useP, useReduce, type ChapterMeta } from "../kit";
+import { Brand, Named, Fill, NextLink, Opener, Out, ProjectIcon, SHORT, Sheet, T, Visit, useMedia, useP, useReduce, type ChapterMeta } from "../kit";
 import { Facts } from "./facts";
 
 const A = selected.aiadmin;
@@ -29,7 +29,7 @@ export const META: ChapterMeta = {
     P.team,
     P.when,
     <a key="site" href={A.href} target="_blank" rel="noreferrer" className="text-white/80 underline-offset-4 hover:underline">
-      {new URL(A.href).host} ↗
+      {new URL(A.href).host} <Out />
     </a>,
   ],
 };

@@ -5,7 +5,7 @@
 import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
 import { projects, selected } from "@/lib/content";
-import { Brand, Named, PAPER_SHADOW, ProjectIcon, T, Tab, Visit, chapterMin, mins, setRead, type ChapterMeta } from "../kit";
+import { Brand, Named, Out, PAPER_SHADOW, ProjectIcon, T, Tab, Visit, chapterMin, mins, setRead, type ChapterMeta } from "../kit";
 
 type Fact = {
   line: ReactNode; // what it is, one or two sentences
@@ -150,7 +150,7 @@ const FACTS: Record<string, Fact & { href: string }> = {
           rel="noreferrer"
           className={`mt-5 inline-block ${T.meta} underline decoration-[var(--acc)] decoration-2 underline-offset-4`}
         >
-          All on {new URL(H.href).host}/customers ↗
+          All on {new URL(H.href).host}/customers <Out />
         </a>
       </>
     ),

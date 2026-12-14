@@ -8,7 +8,7 @@ import Image from "next/image";
 import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionConfig, motion, useInView, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { projects, selected } from "@/lib/content";
-import { EASE, Fill, GRAIN, NextLink, Opener, PAPER_SHADOW, ProjectIcon, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
+import { EASE, Fill, GRAIN, NextLink, Opener, Out, PAPER_SHADOW, ProjectIcon, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
 import { Facts } from "./facts";
 
 const P = projects[3];
@@ -25,7 +25,7 @@ export const META: ChapterMeta = {
     P.team,
     P.when,
     <a key="l" href={DUR.href} target="_blank" rel="noreferrer" aria-label="Visit durbin.uz, opens in a new tab" className="text-[var(--ink)] underline decoration-[var(--acc)] decoration-2 underline-offset-4">
-      {new URL(DUR.href).host} ↗
+      {new URL(DUR.href).host} <Out />
     </a>,
   ].filter(Boolean),
 };

@@ -427,6 +427,15 @@ export function NextLink({ href, children }: { href: string; children: string; d
   );
 }
 
+// The outbound arrow, drawn: iOS draws the ↗ character as a grey emoji tile.
+export function Out({ className = "size-[0.75em]" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`inline-block align-[-0.05em] ${className}`}>
+      <path d="M3 9 9 3M4.5 3H9v4.5" />
+    </svg>
+  );
+}
+
 // "writify.uz ↗" style outbound pill.
 export function Visit({ href, dark }: { href: string; dark?: boolean }) {
   return (
@@ -437,7 +446,7 @@ export function Visit({ href, dark }: { href: string; dark?: boolean }) {
       className={`group inline-flex items-center gap-3 rounded-full py-2 pr-2 pl-5 text-[15px] font-semibold ${dark ? "bg-white/10 text-white" : "bg-[var(--ink)]/6 text-[var(--ink)]"}`}
     >
       {new URL(href).host}
-      <span className="grid size-8 place-items-center rounded-full bg-[var(--acc)] text-[var(--night)] transition-transform duration-300 group-hover:rotate-45">↗</span>
+      <span className="grid size-8 place-items-center rounded-full bg-[var(--acc)] text-[var(--night)] transition-transform duration-300 group-hover:rotate-45"><Out /></span>
     </a>
   );
 }

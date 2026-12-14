@@ -6,7 +6,7 @@
 import { Fragment, useRef, useState } from "react";
 import { motion, useMotionValue, type MotionValue } from "framer-motion";
 import { projects, selected } from "@/lib/content";
-import { EASE, Fill, GRAIN, NextLink, Opener, PAPER_SHADOW, ProjectIcon, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
+import { EASE, Fill, GRAIN, NextLink, Opener, Out, PAPER_SHADOW, ProjectIcon, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
 import { Facts } from "./facts";
 
 const W = selected.writify;
@@ -29,7 +29,7 @@ export const META: ChapterMeta = {
     P.team,
     P.when,
     <a key="l" href={W.href} target="_blank" rel="noreferrer" aria-label="Visit writify.uz, opens in a new tab" className="text-[var(--ink)] underline decoration-[var(--acc)] decoration-2 underline-offset-4">
-      writify.uz ↗
+      writify.uz <Out />
     </a>,
   ],
 };
