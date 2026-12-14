@@ -383,7 +383,8 @@ export function Opener({ meta, headline, sub }: { meta: ChapterMeta; headline: (
   return (
     <div ref={ref} className="px-5 pt-[12vh] pb-[10vh] md:px-12">
       <Tab meta={meta} />
-      <motion.h2
+      {/* the page's one h1: Opener only opens a case study page (/work/<id>) */}
+      <motion.h1
         id={`${meta.id}-name`}
         tabIndex={-1}
         initial={{ opacity: 0, y: 60 }}
@@ -395,7 +396,7 @@ export function Opener({ meta, headline, sub }: { meta: ChapterMeta; headline: (
         {/* the product's own icon, at cap height, so the name reads as a brand, not a word */}
         <ProjectIcon id={meta.id} className="size-[.66em] translate-y-[.03em] rounded-[22%]" />
         <span className="min-w-0">{meta.name}</span>
-      </motion.h2>
+      </motion.h1>
       <ul className={`mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 ${T.meta} ${night ? "text-white/60" : "text-[var(--ink)]/70"}`}>
         {meta.kicker.map((k, i) => (
           <li key={i} className="flex items-center gap-3">
