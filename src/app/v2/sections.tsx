@@ -501,6 +501,8 @@ export function Hero({ posters }: { posters: string[] }) {
           >
             <Letters text="Sunnatillo" delay={1.45} />
           </motion.span>
+          {/* a real space, so search engines read "Sunnatillo Ruzmetov"; a flex container doesn't draw it */}
+          {" "}
           <Reel posters={posters} m={m} />
           <motion.span
             style={{ fontVariationSettings: right }}
