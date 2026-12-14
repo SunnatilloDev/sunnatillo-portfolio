@@ -47,6 +47,7 @@ import {
 import { Brand, Fill, GRAIN, Letters, ProjectIcon, SHORT, T, label, useMedia, useP, useReduce } from "./kit";
 import { printPosters } from "./posters";
 import { toggleLights, useLights } from "./lights";
+import { HeroRoom, Tea, useDodge } from "./hero-room";
 
 // Photos: drop them in public/me/ (see notes/juanmora.md for the shot list).
 // Until then the gradient under each one paints an empty lamp-lit room.
@@ -165,6 +166,7 @@ const CHARMS = [
 ];
 // Soft-cornered display face for "building with AI agents" (one weight, 400). Loaded in layout.tsx.
 const MOMO = "'Momo Trust Display', var(--font-dm)";
+const ROLE = ["Full-stack", "engineer,"];
 const LINES = ["building with", "AI agents"];
 
 // A steel split ring. Drawn twice per keychain: the whole ring behind the letter, and its left
@@ -305,7 +307,15 @@ function Tagline() {
   }, []);
 
   // the letters are split around the keychains, so screen readers get the line whole, once
-  return [<span key="sr" className="sr-only">building with AI agents (Claude, ChatGPT and Cursor)</span>].concat(LINES.map((text, line) => (
+  // what I do comes first, in the same sentence: two short lines, so it stays clear of my hair
+  return [
+    <span key="sr" className="sr-only">Full-stack engineer, building with AI agents (Claude, ChatGPT and Cursor)</span>,
+    ...ROLE.map((text, i) => (
+      <span key={text} aria-hidden className="rise block" style={{ animationDelay: `${1.25 + i * 0.1}s` }}>
+        {text}
+      </span>
+    )),
+  ].concat(LINES.map((text, line) => (
     <span
       key={line}
       aria-hidden
@@ -358,44 +368,10 @@ function Tagline() {
   )));
 }
 
-// The photo's box: a 3:2 box that covers the hero the way object-cover would, focus at 50% 35% (the face).
-// So a % inside it is a fixed spot on the photo at every viewport: the switch on the wall.
-const ROOM_BOX = "absolute top-[35%] left-1/2 aspect-[3/2] w-[max(100cqw,150cqh)] -translate-x-1/2 -translate-y-[35%]";
-
-// One real-looking still of me at the desk (it replaced an AI video loop whose face drifted), and the same
-// shot at night, lit only by the laptop, on top of it (page.tsx fades it in when the lights go off).
-// The lit one is the LCP element: eager, high priority. The night one is lazy (50 KB, still fetched since it
-// is in view, so the first flip is instant); with the lights already off, layout.tsx preloads it at high
-// priority and the loader waits for it. Phones crop a tall strip, so `sizes` asks for the big file there.
-function HeroStill() {
-  const sizes = "(max-width: 767px) 330vw, 100vw"; // layout.tsx's night preload repeats it
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        data-hero
-        src="/me/hero/still-1920.webp"
-        srcSet="/me/hero/still-1920.webp 1920w, /me/hero/still-2880.webp 2880w"
-        sizes={sizes}
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 size-full"
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        data-night
-        src="/me/hero/night-1920.webp"
-        srcSet="/me/hero/night-1920.webp 1920w, /me/hero/night-2880.webp 2880w"
-        sizes={sizes}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="night absolute inset-0 size-full"
-      />
-    </>
-  );
-}
+// The photo's box: a 3:2 box that covers the hero the way object-cover would, focus at 50% 75%, low enough that
+// the piyola and the teapot stay in frame under the name and the face stays clear of the header.
+// So a % inside it is a fixed spot on the photo at every viewport: the switch on the wall, the piyola.
+const ROOM_BOX = "absolute top-[75%] left-1/2 aspect-[3/2] w-[max(100cqw,150cqh)] -translate-x-1/2 -translate-y-[75%]";
 
 // The real switch on the wall in the photo (x 28.2-30.9%, y 26.4-30.2%). Phones crop it out, so it is
 // md and up; phones use the header's. The note by it shows once, until the first flip (page.tsx .hint).
@@ -436,6 +412,7 @@ export function Hero({ posters }: { posters: string[] }) {
   const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [122, 70])}`;
   const tagR = useTransform(m, [0, 1], [-44, 22]); // less room on the right: the keychains stay clear of the edge
   const par = reduce ? { y: 0, scale: 1.06 } : { y, scale };
+  const dodge = useDodge();
 
   return (
     <section
@@ -444,13 +421,14 @@ export function Hero({ posters }: { posters: string[] }) {
       data-dark
       className="relative h-[100svh] min-h-[600px] overflow-hidden bg-[var(--night)] text-[var(--acc)]"
     >
-      {/* the photo: me at the desk on an ordinary evening, graded like film. data-room flickers on a flip (lights.ts) */}
+      {/* the photo: me at the desk on an ordinary evening, graded like film. data-room flickers on a flip (lights.ts).
+          The scroll zoom grows away from the tea corner; the two copies of the box below must share the origin */}
       <motion.div
         style={par}
-        className="absolute inset-0 [container-type:size] [filter:contrast(1.08)_saturate(.9)]"
+        className="absolute inset-0 [container-type:size] [filter:contrast(1.08)_saturate(.9)] md:origin-[15%_85%]"
       >
         <div data-room className={ROOM_BOX}>
-          <HeroStill />
+          <HeroRoom dodge={dodge} />
         </div>
       </motion.div>
       {/* a light film grain over the photo */}
@@ -462,7 +440,7 @@ export function Hero({ posters }: { posters: string[] }) {
       {/* the grade: warmth that keeps the blacks, a lamp-coloured vignette and a fade into the night  */}
       {/* the saffron warmth stays on the room and fades out over the face, so skin keeps its own colour */}
       {/* lights off: barely any, so the night shot stays cool and screen-lit */}
-      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light transition-opacity duration-400 [html[data-theme=dark]_&]:opacity-10 [mask-image:radial-gradient(18%_24%_at_49%_33%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_18%_at_50%_33%,transparent_35%,black_100%)]" />
+      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light transition-opacity duration-400 [html[data-theme=dark]_&]:opacity-10 [mask-image:radial-gradient(18%_26%_at_49%_37%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_18%_at_50%_33%,transparent_35%,black_100%)]" />
       {/* soft shade along the top, so the header reads over the bright wall */}
       <div className="absolute inset-x-0 top-0 h-[26%] bg-[linear-gradient(rgb(28_14_4/.72),transparent)]" />
       {/* and a little more over the bright wall in the top right corner, where the contact links sit */}
@@ -470,17 +448,18 @@ export function Hero({ posters }: { posters: string[] }) {
       <div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_55%_38%,transparent_45%,color-mix(in_srgb,var(--acc2)_35%,var(--night))_100%)] opacity-80 mix-blend-multiply" />
       <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,color-mix(in_srgb,var(--night)_70%,transparent))]" />
       {/* the switch and its note, over the grade, in a copy of the photo's box that moves with it */}
-      <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden">
+      <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden md:origin-[15%_85%]">
         <div className={ROOM_BOX}>
           <WallSwitch />
         </div>
       </motion.div>
 
       {/* three sizes only: the name, this tagline (about half the name), and one small label size.
-          The role lives once, in the bottom row. The tagline leans away from the mouse. */}
+          The role opens the tagline. The tagline leans away from the mouse. Portrait tablets crop the tea out
+          and have no room beside the head, so there it sits under the face and the name goes back down. */}
       <motion.p
         style={{ x: tagR, fontFamily: MOMO }}
-        className="absolute top-[60%] right-5 text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[var(--wall)] md:top-[19%] md:right-12 md:text-[5vw]"
+        className="absolute top-[54%] right-5 md:portrait:!top-[50%] text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[var(--wall)] md:top-[19%] md:right-12 md:text-[5vw]"
       >
         <Tagline />
       </motion.p>
@@ -492,7 +471,7 @@ export function Hero({ posters }: { posters: string[] }) {
         <h1
           aria-label={profile.name}
           style={{ fontFamily: "var(--font-archivo)" }}
-          className="flex flex-wrap items-center justify-between text-[15vw] leading-[0.86] font-semibold tracking-[-0.035em] md:flex-nowrap md:text-[8.5vw]"
+          className="flex flex-wrap items-center justify-between text-[15vw] leading-[0.86] font-semibold tracking-[-0.035em] md:mb-[calc(25svh-max(5.556vw,8.333svh)-30px)] md:portrait:mb-0 md:flex-nowrap md:text-[8.5vw]"
         >
           <motion.span
             style={{ fontVariationSettings: left }}
@@ -509,12 +488,17 @@ export function Hero({ posters }: { posters: string[] }) {
           </motion.span>
         </h1>
         <p
-          className="rise mt-4 flex items-center justify-between text-[14px] font-medium tracking-[-0.005em] md:text-[15px]"
+          className="rise mt-4 flex items-center justify-between text-[14px] md:justify-end font-medium tracking-[-0.005em] md:text-[15px]"
           style={{ animationDelay: "2.5s" }}
         >
           <span className="opacity-70">{profile.location}, 2026</span>
-          <span>Full-stack Software Engineer</span>
         </p>
+      </motion.div>
+      {/* the piyola's steam and its warning, over the name, in a copy of the photo's box that moves with it */}
+      <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden md:origin-[15%_85%]">
+        <div className={ROOM_BOX}>
+          <Tea dodge={dodge} />
+        </div>
       </motion.div>
     </section>
   );
@@ -998,9 +982,10 @@ function Reason({
   i: number;
   children: string;
 }) {
-  const a = 0.6 + i * 0.07;
-  const opacity = useTransform(p, [a, a + 0.05], [0, 1]);
-  const y = useTransform(p, [a, a + 0.05], [18, 0]);
+  // .065 apart: about 80px of scroll per reason on a phone, the last one lands at .74
+  const a = 0.44 + i * 0.065;
+  const opacity = useTransform(p, [a, a + 0.04], [0, 1]);
+  const y = useTransform(p, [a, a + 0.04], [18, 0]);
   return (
     <motion.li
       style={{ opacity, y }}
@@ -1021,14 +1006,15 @@ export function About() {
   const live = useP(ref, ["start start", "end end"]);
   const done = useMotionValue(1);
   const p = short ? done : live;
-  const l1 = useTransform(p, [0, 0.16], ["-45vw", "0vw"]);
-  const l2 = useTransform(p, [0, 0.16], ["45vw", "0vw"]);
-  const bigO = useTransform(p, [0.28, 0.38], [1, 0]);
-  const bigBlur = useTransform(p, [0.28, 0.38], ["blur(0px)", "blur(18px)"]);
-  const saveO = useTransform(p, [0.2, 0.27, 0.44, 0.5], [0, 1, 1, 0]);
-  const lit = useTransform(p, [0.42, 0.72], [0, 1]);
-  const colO = useTransform(p, [0.5, 0.56], [0, 1]);
-  const colY = useTransform(p, [0.5, 0.56], [40, 0]);
+  // 250vh: 1.5 screens of pin; the column holds its end state from .74
+  const l1 = useTransform(p, [0, 0.12], ["-45vw", "0vw"]);
+  const l2 = useTransform(p, [0, 0.12], ["45vw", "0vw"]);
+  const bigO = useTransform(p, [0.2, 0.28], [1, 0]);
+  const bigBlur = useTransform(p, [0.2, 0.28], ["blur(0px)", "blur(18px)"]);
+  const saveO = useTransform(p, [0.14, 0.2, 0.26, 0.32], [0, 1, 1, 0]); // leaves with the headline, never alone
+  const lit = useTransform(p, [0.3, 0.55], [0, 1]);
+  const colO = useTransform(p, [0.36, 0.42], [0, 1]);
+  const colY = useTransform(p, [0.36, 0.42], [40, 0]);
   const colPE = useTransform(colO, (v) => (v < 0.02 ? "none" : "auto"));
   const zoom = useTransform(p, [0, 1], [1.12, 1]);
 
@@ -1047,7 +1033,7 @@ export function About() {
       ref={ref}
       id="about"
       data-dark
-      className={`relative bg-[var(--night)] text-[var(--acc)] ${short ? "" : "h-[460vh]"}`}
+      className={`relative bg-[var(--night)] text-[var(--acc)] ${short ? "" : "h-[250vh]"}`}
     >
       <div className={short ? "relative overflow-hidden" : "sticky top-0 h-[100svh] overflow-hidden"}>
         <motion.div style={{ scale: zoom }} className="absolute inset-0">

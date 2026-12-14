@@ -1,8 +1,8 @@
 "use client";
 
-// Chapter 3: HRHub, "Clocked in". A workday register: the client names sign in
-// by sector, three public case stories are printed as time cards, then the checks
-// a check-in has to pass in the API I build. Native scroll, no pin.
+// Chapter 3: HRHub, "Clocked in". A punch-clock card rack with a slot per client,
+// three public case stories printed as time cards, then the checks a check-in has
+// to pass in the API I build, as one line. Native scroll, no pin.
 import {
   useEffect,
   useId,
@@ -34,7 +34,6 @@ import {
   Visit,
   enter,
   label,
-  useP,
   useReduce,
   type ChapterMeta,
 } from "../kit";
@@ -85,65 +84,130 @@ function Headline({ p }: { p: MotionValue<number> }) {
   );
 }
 
-/* ── A. The register ─────────────────────────────────────────────── */
+/* ── A. The rack: the punch-clock card rack, one slot per company ───── */
 
-const NAMES =
-  "text-[clamp(1.45rem,6.2vw,2.4rem)] md:text-[clamp(1.8rem,3.4vw,3.6rem)] leading-[1.1] font-semibold tracking-[-0.045em]";
+// The client logos on file, matched to the listed names ("Uchqur" is listed as "Uchqur distribution").
+const LOGOS = H.stories.flatMap((s) => s.logos ?? []);
+const STUBS = H.clients.flatMap(([sector, names]) =>
+  names.map((name, k) => ({
+    name,
+    sector,
+    n: names.length,
+    first: k === 0,
+    logo: LOGOS.find(([, alt]) => name.startsWith(alt)),
+  })),
+);
 
-function Sector({ sector, names }: { sector: string; names: string[] }) {
+// a slotted screw head at each end of the header plate
+const SCREW =
+  "relative size-2 shrink-0 rounded-full md:size-2.5 bg-[var(--desk)] shadow-[inset_0_0_0_1px_rgb(46_42_39/.28)] after:absolute after:inset-x-px md:after:inset-x-[2px] after:top-1/2 after:h-px after:-translate-y-1/2 after:-rotate-45 after:bg-[var(--ink)]/45 [[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_rgb(255_236_200/.22)]";
+
+function Rack() {
   const ref = useRef<HTMLDivElement>(null);
-  const p = useP(ref, ["start 0.85", "start 0.35"]);
   const reduce = useReduce();
-  const one = useMotionValue(1);
-  const n = names.length;
-  return (
-    <div
-      ref={ref}
-      className="grid gap-3 border-t border-[var(--ink)]/12 py-[3.5vh] md:grid-cols-[14rem_1fr] md:items-baseline md:gap-0 md:py-[4vh]"
-    >
-      {/* sits on the baseline of the first line of names */}
-      <h4 className="flex items-baseline gap-2 text-[15px] font-semibold">
-        {sector}
-        <span className={`${T.meta} text-[var(--ink)]/70`}>{n}</span>
-      </h4>
-      <ul className={`${NAMES} min-w-0 text-[var(--mute)]`}>
-        {names.map((name, k) => (
-          <li
-            key={name}
-            className="inline whitespace-nowrap transition-colors duration-300 hover:text-[var(--ink)]"
-          >
-            <Fill
-              p={reduce ? one : p}
-              at={[(k / n) * 0.7, (k / n) * 0.7 + 0.3]}
-              className="whitespace-normal md:whitespace-nowrap"
-            >
-              {name}
-            </Fill>
-            {k < n - 1 && (
-              <i
-                aria-hidden
-                className="mx-[.3em] inline-block size-[.18em] rounded-full bg-[var(--acc)] align-middle"
-              />
-            )}{" "}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Register() {
+  const on = useInView(ref, { once: true, amount: 0.25 }) || reduce;
   return (
     <div className="px-5 md:px-12">
       <h3 className={`${label} mb-5`}>Who clocks in</h3>
-      {H.clients.map(([sector, names]) => (
-        <Sector key={sector} sector={sector} names={names} />
-      ))}
-      <div className="border-t border-[var(--ink)]/12 pt-[3.5vh] md:pt-[4vh] md:pl-[14rem]">
-        <motion.p {...enter} className={`${NAMES} text-[var(--ink)]/45`}>
-          and {MORE} more
-        </motion.p>
-        <p className={`mt-4 ${T.meta} text-[var(--ink)]/70 md:mt-5`}>
+      <div
+        ref={ref}
+        className="rounded-[12px] bg-[var(--desk)] px-3 pt-4 pb-4 shadow-[inset_0_1px_3px_rgb(40_20_0/.14)] md:px-5 md:pt-5 md:pb-5 [[data-theme=dark]_&]:shadow-[inset_0_1px_3px_rgb(0_0_0/.6)]"
+      >
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {/* the rack's header plate, two screws and all */}
+          <p className="flex items-center gap-2 rounded-[4px] bg-[var(--sheet)] px-2.5 py-1.5 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap tabular-nums shadow-[0_1px_0_rgb(46_42_39/.08)] min-[375px]:text-[15px] md:gap-3 md:text-[17px]">
+            <i aria-hidden className={SCREW} />
+            {P.unit}
+            {P.stats && (
+              <>
+                <i aria-hidden className="size-1 rounded-full bg-[var(--acc)]" />
+                {P.stats[0][0]} employees
+              </>
+            )}
+            <i aria-hidden className={SCREW} />
+          </p>
+          <p className={`flex flex-wrap items-center gap-x-5 gap-y-1 ${T.meta} text-[var(--ink)]/70`}>
+            <span className="flex items-center gap-2">
+              <i aria-hidden className="size-2 rounded-full bg-[var(--acc)]" />
+              Case story below
+            </span>
+            <span className="flex items-center gap-2">
+              <i aria-hidden className="size-3 rounded-[2px] border border-dashed border-[var(--ink)]/40" />
+              {MORE} more
+            </span>
+          </p>
+        </div>
+        {/* phone: named stubs in 3 columns, the empty slots a small grid under them. lg+: one rack, the two lists flow into the same grid */}
+        <div className="lg:grid lg:grid-cols-8 lg:gap-x-2 lg:gap-y-[18px] min-[75rem]:grid-cols-10">
+          <ul className="grid grid-cols-3 gap-x-2 gap-y-[18px] sm:grid-cols-5 lg:contents">
+            {STUBS.map((s, i) => (
+              <motion.li
+                key={s.name}
+                initial={{ opacity: 0, y: -12 }}
+                animate={on ? { opacity: 1, y: 0 } : undefined}
+                transition={
+                  reduce
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 380, damping: 22, delay: i * 0.015 }
+                }
+                className="relative flex min-h-11 items-center rounded-[4px] bg-[var(--sheet)] px-2.5 pt-2.5 pb-3 text-[11.5px] leading-[1.15] font-medium shadow-[inset_0_-6px_0_var(--desk),inset_0_-7px_0_rgb(46_42_39/.12),0_1px_0_rgb(46_42_39/.08),0_4px_10px_-6px_rgb(40_20_0/.35)] lg:min-h-12 lg:text-[12.5px] [[data-theme=dark]_&]:shadow-[inset_0_-6px_0_var(--desk),inset_0_1px_0_rgb(255_236_200/.06),0_4px_10px_-6px_rgb(0_0_0/.8)]"
+              >
+                {/* the punched slot of the time cards, at stub size */}
+                <span
+                  aria-hidden
+                  className="absolute top-1 left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-[var(--desk)] shadow-[inset_0_1px_1px_rgb(46_42_39/.35)]"
+                />
+                {/* the first stub of each sector carries a printed divider tab */}
+                {s.first && (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-full left-0 rounded-t-[5px] bg-[var(--sheet)] px-1.5 pt-0.5 text-[10px] leading-[14px] font-semibold whitespace-nowrap text-[var(--ink)]/70"
+                  >
+                    {s.sector.split(" ")[0]} <span className="font-medium tabular-nums">{s.n}</span>
+                  </span>
+                )}
+                {s.first && (
+                  <span className="sr-only">
+                    {s.sector}, {s.n}:{" "}
+                  </span>
+                )}
+                {s.logo ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/logos/clients/${s.logo[0]}.png`}
+                      loading="lazy"
+                      alt={s.name}
+                      width={s.logo[2]}
+                      height={s.logo[3]}
+                      className="h-[22px] w-auto max-w-full object-contain lg:h-6"
+                    />
+                    <i aria-hidden className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[var(--acc)]" />
+                  </>
+                ) : (
+                  s.name
+                )}
+              </motion.li>
+            ))}
+          </ul>
+          {/* the 50+ not listed publicly: empty slots, honest about it */}
+          <div
+            aria-hidden
+            className="mt-6 grid max-w-[360px] grid-cols-10 gap-1 lg:contents"
+          >
+            {Array.from({ length: parseInt(MORE) }, (_, k) => (
+              <motion.span
+                key={k}
+                initial={{ opacity: 0 }}
+                animate={on ? { opacity: 1 } : undefined}
+                transition={reduce ? { duration: 0 } : { duration: 0.6, ease: EASE, delay: 0.6 + k * 0.008 }}
+                className="aspect-[2/1] rounded-[3px] border border-dashed border-[var(--ink)]/12 lg:aspect-auto lg:h-6 lg:self-end lg:rounded-[4px]"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className={`mt-4 ${T.meta} text-[var(--ink)]/70`}>
         {LISTED} of {TOTAL}, as listed publicly on{" "}
         <a
           href={`${H.href}/customers`}
@@ -154,8 +218,7 @@ function Register() {
           {HOST}/customers
         </a>
         . Names are the companies&apos; own trademarks.
-        </p>
-      </div>
+      </p>
     </div>
   );
 }
@@ -208,10 +271,10 @@ function Card({ s, i }: { s: (typeof H.stories)[number]; i: number }) {
           className={`relative grid grid-cols-[1fr_3.25rem_3.25rem] items-end border-b border-[var(--ink)]/12 pb-3 ${T.label} text-[var(--ink)]/70`}
         >
           <span>Time card</span>
-          <span aria-hidden className="text-center text-[var(--ink)]/40">
+          <span aria-hidden className="text-center text-[var(--ink)]/70">
             In
           </span>
-          <span aria-hidden className="text-center text-[var(--ink)]/40">
+          <span aria-hidden className="text-center text-[var(--ink)]/70">
             Out
           </span>
         </div>
@@ -337,7 +400,7 @@ function Cards() {
   );
 }
 
-/* ── C. What I built: three checks, each a night tile that plays once ── */
+/* ── C. What I built: three checks on one line, each a night tile that plays once ── */
 
 type Tile = ComponentType<{ on: boolean; reduce: boolean }>;
 const draw = (reduce: boolean, delay: number, duration = 1) =>
@@ -356,7 +419,7 @@ function Stage({
     <div
       ref={ref}
       aria-hidden
-      className="relative aspect-square w-full max-w-[420px] overflow-hidden rounded-[28px] bg-[var(--night)] text-[var(--acc)] [[data-theme=dark]_&]:bg-[var(--desk)] md:w-[min(28vw,50svh)] md:max-w-none"
+      className="relative aspect-square w-[112px] overflow-hidden rounded-[18px] bg-[var(--night)] text-[var(--acc)] lg:w-full lg:rounded-[24px] [[data-theme=dark]_&]:bg-[var(--desk)] [[data-theme=dark]_&]:ring-1 [[data-theme=dark]_&]:ring-white/8"
     >
       <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_75%_20%,color-mix(in_srgb,var(--acc)_22%,transparent),transparent)]" />
       <div
@@ -364,7 +427,8 @@ function Stage({
         style={{ backgroundImage: GRAIN }}
       />
       {children}
-      <span className="absolute bottom-5 left-6 text-[11px] font-semibold tracking-[0.12em] text-white/50 uppercase">
+      {/* ponytail: below xl the tile is too small for its note; the step's own text says it */}
+      <span className="absolute bottom-5 left-6 hidden text-[11px] font-semibold tracking-[0.12em] text-white/50 uppercase xl:block">
         {note}
       </span>
     </div>
@@ -522,7 +586,7 @@ const QR: Tile = ({ on, reduce }) => {
       <motion.svg
         viewBox="-14 -20 228 228"
         className="absolute inset-0 size-full"
-        initial={{ opacity: 0, scale: 0.94 }}
+        initial={{ opacity: 0.15, scale: 0.94 }}
         animate={on ? { opacity: 1, scale: 1 } : undefined}
         transition={draw(reduce, 0.1, 0.9)}
       >
@@ -601,9 +665,10 @@ const QR: Tile = ({ on, reduce }) => {
 };
 
 // 3. A real phone: two attestation pills draw their borders, then tick.
+// Below xl the tile is too narrow for the names: marks and ticks only, the step's body names both.
 const Device: Tile = ({ on, reduce }) => (
   <Stage note="Device check">
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-[9%]">
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-[11%] lg:gap-4 lg:px-[12%]">
       {(
         [
           ["Play Integrity", "Android", "googleplay"],
@@ -612,13 +677,14 @@ const Device: Tile = ({ on, reduce }) => (
       ).map(([name, os, brand], j) => (
         <div
           key={name}
-          className="relative flex h-16 w-full items-center justify-between pr-3 pl-6"
+          className="relative flex h-9 w-full items-center justify-between pr-1 pl-3 lg:h-16 lg:pr-3 lg:pl-6"
         >
           <svg className="absolute inset-px size-[calc(100%-2px)] overflow-visible">
             <rect
               width="100%"
               height="100%"
               rx="31"
+              className="[rx:17px] lg:[rx:31px]"
               fill="none"
               stroke="white"
               strokeOpacity=".08"
@@ -628,6 +694,7 @@ const Device: Tile = ({ on, reduce }) => (
               width="100%"
               height="100%"
               rx="31"
+              className="[rx:17px] lg:[rx:31px]"
               fill="none"
               stroke="var(--acc)"
               strokeWidth="1.5"
@@ -638,12 +705,12 @@ const Device: Tile = ({ on, reduce }) => (
           </svg>
           <motion.span
             className="flex items-center gap-3 leading-tight"
-            initial={{ opacity: 0, x: -8 }}
+            initial={{ opacity: 0.4, x: -8 }}
             animate={on ? { opacity: 1, x: 0 } : undefined}
             transition={draw(reduce, 0.3 + j * 0.35, 0.6)}
           >
-            <Brand name={brand} className="size-6 text-white" />
-            <span>
+            <Brand name={brand} className="size-5 text-white lg:size-6" />
+            <span className="hidden xl:block">
               <span className="block text-[15px] font-semibold text-white">
                 {name}
               </span>
@@ -654,7 +721,7 @@ const Device: Tile = ({ on, reduce }) => (
           </motion.span>
           <motion.svg
             viewBox="-12 -12 24 24"
-            className="size-10"
+            className="size-6 lg:size-10"
             initial={{ scale: 0, opacity: 0 }}
             animate={on ? { scale: 1, opacity: 1 } : undefined}
             transition={
@@ -687,7 +754,7 @@ const Device: Tile = ({ on, reduce }) => (
   </Stage>
 );
 
-const CHECKS: { title: string; body: ReactNode; Tile: Tile; note?: string }[] = [
+const CHECKS: { title: string; body: ReactNode; Tile: Tile; note?: string; tag?: string }[] = [
   {
     title: "In the zone",
     body: "The phone's location has to fall inside the branch's GPS zone.",
@@ -697,6 +764,7 @@ const CHECKS: { title: string; body: ReactNode; Tile: Tile; note?: string }[] = 
     title: "At the door, right now",
     body: "A QR code at the branch keeps rotating, so a photo of yesterday's code is worth nothing.",
     Tile: QR,
+    tag: "QR shown is an illustration",
     note: "Screenshot it. Go on. It already changed.",
   },
   {
@@ -710,80 +778,42 @@ const CHECKS: { title: string; body: ReactNode; Tile: Tile; note?: string }[] = 
   },
 ];
 
-function Check({ c, i }: { c: (typeof CHECKS)[number]; i: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReduce();
-  const on = useInView(ref, { once: true, amount: 0.5 }) || reduce;
+// The chained timeline (s): when each tile switches on, and when each length of line
+// draws on to the next node. Zone ticks at ~2.6 s, Device's second tick at ~5.5 s.
+const AT = [0, 2.9, 3.8];
+const LINE = [2.4, 3.3, 5.4];
+const RUN = 0.5;
+
+function Line({ go, delay, reduce }: { go: boolean; delay: number; reduce: boolean }) {
+  // phone: from under the tile down through the step's text and the gap (it hangs off the li);
+  // lg: across the gap to the next tile (it hangs off the tile)
   return (
-    <div
-      ref={ref}
-      className="grid items-center gap-10 border-t border-[var(--ink)]/12 py-[6vh] md:grid-cols-12 md:gap-8 md:py-[6vh]"
+    <span
+      aria-hidden
+      className="absolute top-[112px] -bottom-7 left-[55px] w-0.5 bg-[var(--ink)]/10 lg:top-[calc(50%-1px)] lg:bottom-auto lg:left-full lg:h-0.5 lg:w-[3vw]"
     >
-      <div className="md:col-span-6">
-        <p
-          aria-hidden
-          className="flex items-end text-[clamp(5rem,10vw,10rem)] leading-[.82] font-semibold tracking-[-0.06em] text-[var(--amber)] tabular-nums"
-        >
-          <span className="inline-block overflow-hidden pb-[.04em]">
-            <motion.span
-              className="inline-block"
-              initial={{ y: "110%" }}
-              animate={on ? { y: 0 } : undefined}
-              transition={{ duration: 0.9, ease: [0.6, 0, 0.2, 1] }}
-            >
-              {i + 1}
-            </motion.span>
-          </span>
-          <span className="mb-[.12em] ml-2 text-[.3em] tracking-[-0.03em] text-[var(--ink)]/35">
-            /{CHECKS.length}
-          </span>
-        </p>
-        <h4 className={`mt-6 ${T.headline} max-w-[12ch] text-balance`}>
-          <span className="sr-only">
-            Check {i + 1} of {CHECKS.length}:{" "}
-          </span>
-          {c.title}
-        </h4>
-        <p className={`mt-5 max-w-[34ch] text-pretty ${T.body} text-[var(--ink)]/75`}>
-          {c.body}
-        </p>
-        {c.note && (
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={on ? { opacity: 1, y: 0 } : undefined}
-            transition={draw(reduce, 1.4, 0.8)}
-            className="mt-6 flex -rotate-2 items-center gap-3 text-[1.4rem] leading-none text-[var(--ink)]/75 md:text-[1.7rem]"
-            style={{ fontFamily: "var(--font-hand)" }}
-          >
-            {c.note}
-            <svg
-              aria-hidden
-              viewBox="0 0 60 30"
-              className="hidden h-7 w-14 text-[var(--acc2)] md:block"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <motion.path
-                d="M2 20 C 18 4, 36 4, 54 16 M46 8 L55 16 L45 21"
-                initial={{ pathLength: 0 }}
-                animate={on ? { pathLength: 1 } : undefined}
-                transition={draw(reduce, 1.8, 0.7)}
-              />
-            </svg>
-          </motion.p>
-        )}
-      </div>
-      <div className="flex justify-center md:col-span-6 md:col-start-7 md:justify-end">
-        <c.Tile on={on} reduce={reduce} />
-      </div>
-    </div>
+      <motion.span
+        className="absolute inset-0 origin-top-left bg-[var(--acc)]"
+        initial={{ scale: 0 }}
+        animate={go ? { scale: 1 } : undefined}
+        transition={draw(reduce, delay, RUN)}
+      />
+    </span>
   );
 }
 
 function Built() {
+  const ref = useRef<HTMLOListElement>(null);
+  const reduce = useReduce();
+  const seen = useInView(ref, { once: true, amount: 0.35 });
+  const [lit, setLit] = useState(0);
+  useEffect(() => {
+    if (!seen || reduce) return;
+    const ts = AT.map((s, i) => setTimeout(() => setLit(i + 1), s * 1000));
+    return () => ts.forEach(clearTimeout);
+  }, [seen, reduce]);
+  const go = seen || reduce;
+  const n = reduce ? CHECKS.length : lit;
   return (
     <div className="mt-[8vh] px-5 md:mt-[12vh] md:px-12">
       <h3 className={`${label} border-t border-[var(--ink)]/12 pt-5`}>
@@ -793,44 +823,113 @@ function Built() {
         I build the Laravel API behind HRHub&apos;s new Flutter app. A check-in
         only counts once it passes these checks.
       </motion.p>
-      {CHECKS.map((c, i) => (
-        <Check key={c.title} c={c} i={i} />
-      ))}
 
-      <motion.div
-        {...enter}
-        className={`relative flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between md:gap-4 overflow-hidden rounded-[6px] bg-[var(--sheet)] px-5 py-5 md:px-8 md:py-6 ${PAPER_SHADOW}`}
+      {/* phone: a vertical stepper. lg: three tiles in a row, one line through them to the accepted pill */}
+      <ol
+        ref={ref}
+        className="flex flex-col gap-y-7 lg:grid lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:gap-x-[3vw] lg:gap-y-6"
       >
-        <span className="flex items-center gap-3 text-[clamp(1.15rem,1.7vw,1.6rem)] font-semibold tracking-[-0.02em]">
-          <svg aria-hidden viewBox="-12 -12 24 24" className="size-8 shrink-0">
-            <circle r="12" fill="var(--acc)" />
-            <path
-              d="M-5 0.3 L-1.4 3.9 L5.3 -3.3"
-              fill="none"
-              stroke="var(--night)"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Check-in accepted
-        </span>
-        <span className={`${T.meta} pl-11 text-[var(--ink)]/70 md:pl-0`}>
-          In the timesheet
-        </span>
-      </motion.div>
+        {CHECKS.map((c, i) => (
+          <li
+            key={c.title}
+            className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-x-4 lg:row-span-2 lg:grid-cols-1 lg:grid-rows-subgrid"
+          >
+            <div className="lg:relative">
+              <c.Tile on={n > i} reduce={reduce} />
+              <Line go={go} delay={LINE[i]} reduce={reduce} />
+            </div>
+            <div>
+              <p
+                aria-hidden
+                className={`inline-block rounded-full border border-[var(--ink)]/15 px-2 py-0.5 ${T.label} text-[var(--ink)]/70 tabular-nums`}
+              >
+                {i + 1}/{CHECKS.length}
+              </p>
+              {c.tag && <span className={`ml-2 ${T.meta} text-[var(--ink)]/70 xl:sr-only`}>{c.tag}</span>}
+              <h4 className="mt-3 text-[clamp(1.3rem,1.9vw,1.9rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
+                <span className="sr-only">
+                  Check {i + 1} of {CHECKS.length}:{" "}
+                </span>
+                {c.title}
+              </h4>
+              <p className={`mt-2 max-w-[34ch] text-pretty ${T.body} text-[var(--ink)]/75`}>
+                {c.body}
+              </p>
+              {c.note && (
+                <motion.p
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={n > i ? { opacity: 1, y: 0 } : undefined}
+                  transition={draw(reduce, 1.4, 0.8)}
+                  className="mt-3 flex -rotate-2 items-start gap-2 text-[1.2rem] leading-[1.05] text-[var(--ink)]/75 lg:mt-4 lg:text-[1.5rem]"
+                  style={{ fontFamily: "var(--font-hand)" }}
+                >
+                  {/* points back up at the code it is talking about */}
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 30 40"
+                    className="hidden h-9 w-7 shrink-0 -translate-y-3 text-[var(--acc2)] lg:block"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <motion.path
+                      d="M24 36 C 8 30, 4 18, 10 4 M3 11 L10 3 L16 11"
+                      initial={{ pathLength: 0 }}
+                      animate={n > i ? { pathLength: 1 } : undefined}
+                      transition={draw(reduce, 1.8, 0.7)}
+                    />
+                  </svg>
+                  {c.note}
+                </motion.p>
+              )}
+            </div>
+          </li>
+        ))}
+        <li className="lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+          <motion.p
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={go ? { opacity: 1, scale: 1 } : undefined}
+            transition={draw(reduce, LINE[2] + RUN - 0.1, 0.4)}
+            className={`ml-8 flex w-fit items-center gap-3 rounded-full bg-[var(--sheet)] py-2 pr-6 pl-2 lg:ml-0 lg:self-center ${PAPER_SHADOW}`}
+          >
+            <svg aria-hidden viewBox="-12 -12 24 24" className="size-8 shrink-0">
+              <circle r="12" fill="var(--acc)" />
+              <motion.path
+                d="M-5 0.3 L-1.4 3.9 L5.3 -3.3"
+                fill="none"
+                stroke="var(--night)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0 }}
+                animate={go ? { pathLength: 1 } : undefined}
+                transition={draw(reduce, LINE[2] + RUN + 0.2, 0.35)}
+              />
+            </svg>
+            <span>
+              <span className="block text-[clamp(1.05rem,1.4vw,1.35rem)] leading-tight font-semibold tracking-[-0.02em] whitespace-nowrap">
+                Check-in accepted
+              </span>
+              <span className={`block ${T.meta} text-[var(--ink)]/70`}>
+                In the timesheet
+              </span>
+            </span>
+          </motion.p>
+        </li>
+      </ol>
 
-      <div className="mt-[8vh] border-t border-[var(--ink)]/12 pt-5 md:mt-[12vh]">
-        <h3 className={label}>Also in the API</h3>
-        <motion.p {...enter} className={`mt-6 max-w-[44ch] ${T.lead}`}>
+      {/* the chapter's last row: the link out, everything else the API does, the way on */}
+      <div className="mt-[8vh] flex flex-wrap items-center gap-x-8 gap-y-5 pb-[14vh] lg:mt-[10vh]">
+        <Visit href={H.href} />
+        <motion.p {...enter} className={`max-w-[58ch] ${T.meta} text-[var(--ink)]/70`}>
+          <span className="font-semibold text-[var(--ink)]">Also in the API:</span>{" "}
           OTP login, offline sync, manager approvals, push notifications,
-          courses, document signing, rewards, <Named name="telegram">Telegram</Named> alerts when something
-          breaks, OpenAPI docs.
+          courses, document signing, rewards, <Named name="telegram">Telegram</Named> alerts
+          when something breaks, OpenAPI docs.
         </motion.p>
-        {/* no stack line: Laravel, Flutter, OpenAPI and Telegram alerts are all named above */}
-        <div className="mt-10 mb-[10vh]">
-          <Visit href={H.href} />
-        </div>
+        <NextLink href="#durbin">Next: Durbin</NextLink>
       </div>
     </div>
   );
@@ -840,10 +939,9 @@ export function HRHubChapter() {
   return (
     <Sheet meta={META} facts={<Facts meta={META} />}>
       <Opener meta={META} headline={(p) => <Headline p={p} />} />
-      <Register />
+      <Rack />
       <Cards />
       <Built />
-      <NextLink href="#durbin">Next: Durbin</NextLink>
     </Sheet>
   );
 }

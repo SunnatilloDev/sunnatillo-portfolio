@@ -2,13 +2,13 @@
 
 // Chapter 04: Durbin, "from the inside". The one chapter about people. His prints laid on a
 // dark ground with notes written next to them and arrows drawn in as you scroll, ending on
-// the team photo. Then, on paper: the two systems he owned, the migration, and the honest
-// cost of learning a domain from zero.
+// the team photo. Then, on paper: the platform drawn as one slab, the two systems he owned,
+// what he had to learn first, and the migration under it all.
 import Image from "next/image";
 import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { MotionConfig, motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
+import { MotionConfig, motion, useInView, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { projects, selected } from "@/lib/content";
-import { Fill, GRAIN, NextLink, Opener, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
+import { EASE, Fill, GRAIN, NextLink, Opener, PAPER_SHADOW, ProjectIcon, Sheet, T, Visit, enter, label, useP, useReduce, type ChapterMeta } from "../kit";
 import { Facts } from "./facts";
 
 const P = projects[3];
@@ -101,7 +101,7 @@ const DESK_SIDE: PrintDef = {
   alt: "Me at my desk at Durbin, seen from the side: a laptop full of code, a red mug and a world map mousepad.",
   cap: "My desk at Durbin.",
   tilt: -1.8,
-  drift: 2,
+  drift: 1,
   sizes: LAND,
   notes: [{ m: { s: [70, -12], c: [[73, 8], [88, 24], [92, 58]], side: "above", lines: ["the red mug.", "present for every", "serious commit"], r: -3 } }],
 };
@@ -110,7 +110,7 @@ const DESK_POV: PrintDef = {
   alt: "My hands on the keyboard, a laptop and an external monitor full of code, and the same red mug.",
   cap: "Two screens, one payroll module.",
   tilt: 1.4,
-  drift: -2,
+  drift: -1,
   tape: true,
   sizes: LAND,
   notes: [{ m: { s: [86, 112], c: [[88, 92], [72, 70], [61, 52]], side: "below", lines: ["same mug.", "told you."], r: 2 } }],
@@ -120,7 +120,7 @@ const LOBBY: PrintDef = {
   alt: "My laptop open on my lap in a bright lobby, a phone in my other hand.",
   cap: "Even the lobby was an office.",
   tilt: -1.2,
-  drift: 3,
+  drift: 1.5,
   sizes: PORT,
   notes: [
     {
@@ -135,7 +135,7 @@ const SELFIE: PrintDef = {
   cap: "Out of the office, briefly.",
   capR: true,
   tilt: 2,
-  drift: -3,
+  drift: -1.5,
   sizes: PORT,
   notes: [{ m: { s: [14, 110], c: [[-12, 104], [-17, 68], [3, 57]], side: "below", lines: ["a colleague,", "mid-escape from the frame"], r: 2 } }],
 };
@@ -144,7 +144,7 @@ const LOGIN: PrintDef = {
   alt: "A MacBook on my lap showing Durbin's own login screen.",
   cap: "Logging in to what we built.",
   tilt: -1.5,
-  drift: 2,
+  drift: 1,
   tape: true,
   sizes: PORT,
   notes: [
@@ -159,7 +159,7 @@ const TEAM: PrintDef = {
   alt: "The Durbin team in the meeting room. I'm standing at the back on the far left, next to a colleague I loved debating with and my best friend in the hoodie. Seated: the team comedian, our CEO in the centre and our PM on the right.",
   cap: "The Durbin team.",
   tilt: 0.6,
-  drift: 1.5,
+  drift: 0.75,
   tape: true,
   sizes: "(min-width:768px) 680px, 92vw",
   notes: [
@@ -174,7 +174,7 @@ const TEAM: PrintDef = {
     // ponytail: face points measured by eye on team.jpg; move them with the photo if it is ever re-cropped
     {
       // back row, middle
-      m: { s: [50, -44], c: [[49, -24], [52, 4], [50, 23]], side: "above", lines: ["we argued about everything.", aside("still my favourite arguments.")], r: 1.5 },
+      m: { s: [50, -48], c: [[49, -26], [52, 4], [50, 23]], side: "above", lines: ["we argued about everything.", aside("still my favourite arguments.")], r: 1.5 },
       d: { s: [105, 3], c: [[95, 0], [66, 4], [54, 21]], side: "right", lines: ["we argued", "about everything.", aside("still my favourite"), aside("arguments.")], r: 1.5 },
     },
     {
@@ -184,12 +184,12 @@ const TEAM: PrintDef = {
     },
     {
       // seated, right
-      m: { s: [96, 133], c: [[99, 112], [97, 80], [87, 60]], side: "belowR", lines: ["our PM.", "in charge of the playlist", aside("it grew on me. mostly.")], r: -2 },
+      m: { s: [96, 146], c: [[99, 122], [97, 80], [87, 60]], side: "belowR", lines: ["our PM.", "in charge of", "the playlist", aside("it grew on me. mostly.")], r: -2 },
       d: { s: [105, 72], c: [[97, 78], [90, 72], [86, 58]], side: "right", lines: ["our PM.", "in charge of", "the office playlist.", aside("it grew on me. mostly.")], r: -2 },
     },
     {
       // seated, left
-      m: { s: [4, 152], c: [[-2, 128], [0, 84], [15, 62]], side: "belowL", lines: ["the team comedian.", "our standups were", "actual stand-up"], r: 2 },
+      m: { s: [4, 146], c: [[-2, 124], [0, 84], [15, 62]], side: "belowL", lines: ["the team comedian.", "our standups were", "actual stand-up"], r: 2 },
       d: { s: [-5, 66], c: [[3, 73], [11, 70], [16, 61]], side: "left", lines: ["the team comedian.", "our standups were", "actual stand-up"], r: -2 },
     },
   ],
@@ -300,7 +300,7 @@ function PhotoStory() {
         <div className="absolute inset-0 opacity-[.08] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       </div>
 
-      <div className="relative mx-auto max-w-[1320px] px-5 pt-[14vh] pb-[22vh] md:px-12 md:pb-[30vh]">
+      <div className="relative mx-auto max-w-[1320px] px-5 pt-[8vh] pb-[12vh] md:px-12 md:pb-[18vh]">
         <div ref={intro}>
           <p className={`${T.label} text-white/55`}>Durbin, from the inside</p>
           <h3 className={`mt-5 ${T.headline} text-white/45`}>
@@ -318,21 +318,21 @@ function PhotoStory() {
         </div>
 
         {/* the desk, twice */}
-        <div className="mt-[16vh] md:mt-[22vh] md:flex md:items-start md:justify-between md:px-[6%]">
+        <div className="mt-32 md:mt-[max(11vh,8.5rem)] md:flex md:items-start md:justify-between md:px-[6%]">
           <Print d={DESK_SIDE} className="w-[86%] md:w-[clamp(290px,28vw,390px)]" />
-          <Print d={DESK_POV} className="mt-[13vh] ml-auto w-[86%] md:mt-[24vh] md:ml-0 md:w-[clamp(290px,28vw,390px)]" />
+          <Print d={DESK_POV} className="mt-[8vh] ml-auto w-[86%] md:mt-[12vh] md:ml-0 md:w-[clamp(290px,28vw,390px)]" />
         </div>
 
         {/* the laptop goes everywhere */}
-        <div className="mt-[16vh] md:mt-[20vh] md:flex md:items-start md:justify-between md:px-[12%]">
+        <div className="mt-28 md:mt-[10vh] md:flex md:items-start md:justify-between md:px-[12%]">
           <Print d={LOBBY} className="w-[72%] md:w-[clamp(240px,23vw,330px)]" />
-          <Print d={SELFIE} className="mt-[16vh] ml-auto w-[72%] md:mt-[34vh] md:ml-0 md:w-[clamp(240px,23vw,330px)]" />
+          <Print d={SELFIE} className="mt-28 ml-auto w-[72%] md:mt-[17vh] md:ml-0 md:w-[clamp(240px,23vw,330px)]" />
         </div>
 
-        <Print d={LOGIN} className="mt-[16vh] w-[72%] md:mt-[26vh] md:ml-[30%] md:w-[clamp(240px,23vw,330px)]" />
+        <Print d={LOGIN} className="mt-28 w-[72%] md:mt-[13vh] md:ml-[22%] md:w-[clamp(240px,23vw,330px)]" />
 
         {/* the finale: the people */}
-        <h3 ref={finale} className={`mt-[18vh] md:mt-[22vh] ${T.headline} text-white/45 md:ml-[8%]`}>
+        <h3 ref={finale} className={`mt-[9vh] md:mt-[11vh] ${T.headline} text-white/45 md:ml-[8%]`}>
           <Fill p={fp} at={[0.05, 0.45]}>
             And the people
           </Fill>
@@ -341,13 +341,13 @@ function PhotoStory() {
             I built it with.
           </Fill>
         </h3>
-        <Print d={TEAM} className="mt-[64vw] mb-[40vw] w-full md:mt-[14vh] md:mb-0 md:ml-[28%] md:w-[min(50vw,680px)]" />
+        <Print d={TEAM} className="mt-[56vw] mb-[46vw] w-full md:mt-[8vh] md:mb-0 md:ml-[28%] md:w-[min(50vw,680px)]" />
       </div>
     </div>
   );
 }
 
-/* ── What I owned: four systems, two of them mine ─────────────────── */
+/* ── The platform: four systems in one slab, two of them mine ──────── */
 
 const SYSTEMS: { name: string; mine: boolean; items: string[] }[] = [
   { name: "CRM", mine: true, items: ["Leads", "Lead statistics"] },
@@ -356,172 +356,166 @@ const SYSTEMS: { name: string; mine: boolean; items: string[] }[] = [
   { name: "Marketing", mine: false, items: [] },
 ];
 
-function Systems() {
-  const ref = useRef<HTMLElement>(null);
-  const p = useRP(ref, ["start 0.8", "end 0.6"]);
-  const mig = useRef<HTMLDivElement>(null);
-  const mp = useRP(mig, ["start 0.9", "start 0.5"]);
-  const strike = useTransform(mp, [0.2, 0.5], [0, 1]);
-  const draw = useTransform(mp, [0.45, 0.85], [0, 1]);
-  const head = useTransform(mp, [0.82, 0.92], [0, 1]);
+// HRHub's rubber-stamp ink, the same family and size: the chapter's only stamp. A step darker (lighter, lights off): it sits on HR's saffron fill.
+const STAMP = "color-mix(in srgb,var(--acc2) 48%,var(--ink))";
+// small saffron type on the slab (Mine, AI layer): darkened to 4.5:1. Literal: Tailwind reads it.
+const MINE_INK = "text-[color-mix(in_oklab,var(--acc2)_55%,var(--ink))]";
+
+function Check({ on, t }: { on: boolean; t: object }) {
   return (
-    <section ref={ref} aria-labelledby="durbin-owned" className="px-5 pt-[18vh] pb-[12vh] md:px-12">
-      <p className={label}>What I owned</p>
-      <h3 id="durbin-owned" className={`mt-5 ${T.headline} text-[var(--mute)]`}>
-        <Fill p={p} at={[0, 0.3]}>
-          Four systems
-        </Fill>{" "}
-        <Fill p={p} at={[0.08, 0.38]}>
-          in one.
-        </Fill>
-        <br />
-        <Fill p={p} at={[0.15, 0.45]}>
-          Two were mine.
-        </Fill>
-      </h3>
-
-      <ul className="mt-[8vh] grid grid-cols-2 md:grid-cols-4">
-        {SYSTEMS.map((s, i) => (
-          <motion.li
-            key={s.name}
-            {...enter}
-            transition={{ ...enter.transition, delay: i * 0.08 }}
-            className="border-t border-[var(--ink)]/12 pt-6 pr-4 pb-10 md:pb-0"
-          >
-            <p className={`text-[clamp(1.9rem,4vw,4.6rem)] leading-[.9] font-semibold tracking-[-0.05em] ${s.mine ? "text-[var(--ink)]" : "text-[var(--ink)]/20"}`}>{s.name}</p>
-            <p className={`mt-4 flex items-center gap-2 ${T.label} ${s.mine ? "text-[color-mix(in_oklab,var(--acc2)_55%,var(--ink))]" : "text-[var(--ink)]/70"}`}>
-              {s.mine && <i aria-hidden className="size-1.5 rounded-full bg-[var(--acc)]" />}
-              {s.mine ? "Mine" : "The team's"}
-            </p>
-            {s.items.length > 0 && (
-              <ul className={`mt-3 space-y-1 ${T.body} text-[var(--ink)]/75`}>
-                {s.items.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            )}
-          </motion.li>
-        ))}
-      </ul>
-      <p className={`mt-6 ${T.meta} text-[var(--ink)]/70 md:mt-10`}>I also shaped much of the platform&apos;s design.</p>
-
-      <div ref={mig} className="mt-[12vh] border-t border-[var(--ink)]/12 pt-6">
-        <p className={label}>The migration</p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-[clamp(14px,2vw,28px)] gap-y-4 text-[clamp(2.4rem,5vw,5.2rem)] leading-none font-semibold tracking-[-0.045em]">
-          <span className="relative text-[var(--mute)]">
-            Scala
-            <motion.i aria-hidden style={{ scaleX: strike }} className="absolute inset-x-[-2%] top-[54%] h-[3px] origin-left rounded-full bg-[var(--ink)]/45" />
-          </span>
-          <svg aria-hidden viewBox="0 0 80 28" className="w-[1.3em]" fill="none" stroke="var(--acc2)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <motion.path d="M3 16 C 20 8, 44 21, 72 14" style={{ pathLength: draw }} />
-            <motion.path d="M62 6 L73 14 L63 22" style={{ pathLength: head }} />
-          </svg>
-          <span className="text-[var(--ink)]">NestJS</span>
-          <span className="inline-flex items-center gap-2 self-center rounded-full bg-[var(--acc)]/25 px-3 py-1.5 text-[12px] font-semibold tracking-normal text-[var(--ink)]">
-            <span aria-hidden className="relative size-1.5">
-              <span className="absolute inset-0 rounded-full bg-[var(--acc2)] motion-safe:animate-ping" style={{ animationDuration: "2s" }} />
-              <span className="absolute inset-0 rounded-full bg-[var(--acc2)]" />
-            </span>
-            Migrating
-          </span>
-        </div>
-        <p className={`mt-6 max-w-[46ch] ${T.body} text-[var(--ink)]/75`}>All while it stays live. You don&apos;t get to take a school offline.</p>
-      </div>
-    </section>
+    <span aria-hidden className="relative mt-px size-5 shrink-0 rounded-full border border-[var(--ink)]/25">
+      <motion.svg initial={{ scale: 0 }} animate={on ? { scale: 1 } : undefined} transition={t} viewBox="0 0 28 28" className="absolute -inset-px rounded-full bg-[var(--acc)]">
+        <path d="M8.5 14.5l3.6 3.6 7.4-7.6" fill="none" stroke="var(--night)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </motion.svg>
+    </span>
   );
 }
 
-/* ── Learn the domain first ────────────────────────────────────────── */
-
-const LEARNED = ["How a school tracks attendance", "How teachers and staff get paid", "How it manages its people"];
-
-function Tick({ p, i, children }: { p: MotionValue<number>; i: number; children: string }) {
-  const a = 0.2 + i * 0.18;
-  const s = useTransform(p, [a, a + 0.1], [0, 1]);
-  const o = useTransform(p, [a, a + 0.1], [0.35, 1]);
+function Platform() {
+  const head = useRef<HTMLDivElement>(null);
+  const p = useRP(head, ["start 0.85", "end 0.55"]);
+  const base = useRef<HTMLDivElement>(null);
+  const reduce = useReduce();
+  // the slab is drawn from the start. One clock, once half the foundation is up (the whole slab is in view on desktop,
+  // HR's list on a phone), marks it: the strike, the ticks, the note, the stamp
+  const on = useInView(base, { once: true, amount: 0.5 }) || reduce;
+  const t = (delay: number, duration = 0.6) => (reduce ? { duration: 0 } : { duration, ease: EASE, delay });
+  // round caps leave a dot at pathLength 0, so the pen strokes fade in as they draw
+  const pen = (delay: number, duration: number) => ({ initial: { pathLength: 0, opacity: 0 }, animate: on ? { pathLength: 1, opacity: 1 } : undefined, transition: t(delay, duration) });
+  const body = "text-[14px] leading-snug text-[var(--ink)]/80 md:text-[15px]";
   return (
-    <li className="flex items-center gap-4 border-b border-[var(--ink)]/12 py-4 text-[clamp(1.1rem,1.5vw,1.4rem)] font-medium">
-      <span aria-hidden className="relative size-7 shrink-0 rounded-full border border-[var(--ink)]/25">
-        <motion.svg style={{ scale: s }} viewBox="0 0 28 28" className="absolute -inset-px rounded-full bg-[var(--acc)]">
-          <path d="M8.5 14.5l3.6 3.6 7.4-7.6" fill="none" stroke="var(--night)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </motion.svg>
-      </span>
-      <motion.span style={{ opacity: o }}>{children}</motion.span>
-    </li>
-  );
-}
-
-function LearnFirst() {
-  const top = useRef<HTMLDivElement>(null);
-  const p = useRP(top, ["start 0.85", "end 0.5"]);
-  const pill = useTransform(p, [0.4, 0.6], ["inset(0% 100% 0% 0% round 999px)", "inset(0% 0% 0% 0% round 999px)"]);
-  const sub = useTransform(p, [0.65, 0.85], [0, 1]);
-  const subY = useTransform(p, [0.65, 0.85], [16, 0]);
-  const list = useRef<HTMLUListElement>(null);
-  const lp = useRP(list, ["start 0.85", "end 0.55"]);
-  const end = useRef<HTMLParagraphElement>(null);
-  const ep = useRP(end, ["start 0.85", "end 0.5"]);
-  const PILL = "inline-block rounded-full px-[0.22em] pb-[0.04em] leading-[1.02]";
-  return (
-    <section aria-labelledby="durbin-learn" className="px-5 pt-[10vh] pb-[6vh] md:px-12">
-      <div ref={top} className="text-center">
-        <h3 id="durbin-learn" className={`mx-auto w-fit ${T.headline} text-[var(--mute)]`}>
-          <Fill p={p} at={[0.05, 0.3]}>
-            I had to
+    <section aria-labelledby="durbin-owned" className="px-5 pt-[12vh] md:px-12">
+      <div ref={head}>
+        <p className={label}>What I owned</p>
+        <h3 id="durbin-owned" className={`mt-5 ${T.headline} text-[var(--mute)]`}>
+          <Fill p={p} at={[0, 0.3]}>
+            Four systems
+          </Fill>{" "}
+          <Fill p={p} at={[0.08, 0.38]}>
+            in one.
           </Fill>
           <br />
-          <span className="relative inline-block">
-            <span className={PILL}>learn</span>
-            <motion.span aria-hidden style={{ clipPath: pill }} className={`absolute inset-0 bg-[var(--acc)] text-[var(--paper)] ${PILL}`}>
-              learn
-            </motion.span>
-          </span>{" "}
-          <Fill p={p} at={[0.15, 0.4]}>
-            the domain
-          </Fill>
-          <br />
-          <Fill p={p} at={[0.25, 0.5]}>
-            before the code
+          <Fill p={p} at={[0.15, 0.45]}>
+            Two were mine.
           </Fill>
         </h3>
-        <motion.p style={{ opacity: sub, y: subY }} className={`mt-6 ${T.lead} text-[var(--ink)]`}>
-          so I learned it properly
-        </motion.p>
       </div>
 
-      <div className="mx-auto mt-[12vh] grid max-w-[1100px] gap-12 md:grid-cols-[1fr_1.2fr] md:gap-16">
-        <div>
-          <p className={label}>Before I could build it, I had to learn</p>
-          <ul ref={list} className="mt-3 border-t border-[var(--ink)]/12">
-            {LEARNED.map((t, i) => (
-              <Tick key={t} p={lp} i={i}>
-                {t}
-              </Tick>
-            ))}
-          </ul>
+      {/* the platform, drawn as one slab: name plate, AI layer, the four modules, the foundation under them */}
+      <div className={`mt-[6vh] rounded-[clamp(16px,1.8vw,26px)] bg-[var(--sheet)] p-2.5 md:p-4 ${PAPER_SHADOW}`}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 pt-1 pb-3 md:px-2 md:pb-4">
+          <ProjectIcon id="durbin" className="size-7" />
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">Durbin</span>
+          <span className={`${T.meta} text-[var(--ink)]/70 md:ml-auto`}>I also shaped much of the platform&apos;s design.</span>
         </div>
-        <motion.p {...enter} className={`max-w-[52ch] self-end ${T.body} text-[var(--ink)]/75 md:text-[17px]`}>
-          The hard part wasn&apos;t the code, it was the domain. I had never built HR software, so I learned how a school really runs its people and its money, then
-          shipped it piece by piece.
-        </motion.p>
+
+        <p className={`rounded-[10px] border border-dashed border-[color-mix(in_srgb,var(--acc2)_70%,transparent)] bg-[var(--acc)]/10 py-2 text-center ${T.label} ${MINE_INK}`}>AI layer</p>
+
+        {/* under lg: CRM and the team's two stack on the left, HR runs down the right */}
+        <ul className="mt-2 grid grid-cols-[.9fr_1.1fr] gap-2 lg:grid-cols-[1fr_1.5fr_1fr_1fr]">
+          {SYSTEMS.map((s) => (
+            <li
+              key={s.name}
+              className={`relative flex flex-col rounded-[10px] p-3 md:p-5 ${s.name === "HR" ? "row-span-3 lg:row-span-1" : ""} ${
+                s.mine ? "bg-[var(--acc)]/25 [[data-theme=dark]_&]:bg-[color-mix(in_srgb,var(--acc)_22%,var(--sheet))]" : "border border-dashed border-[var(--ink)]/20 lg:self-start"
+              }`}
+            >
+              <p className={`w-fit text-[clamp(1.4rem,2.6vw,2.6rem)] leading-[.9] font-semibold tracking-[-0.05em] ${s.mine ? "" : "text-[var(--ink)]/70"}`}>{s.name}</p>
+              {/* lg: top right of HR. Under lg it closes the box, so HR's "Mine" lines up with CRM's */}
+              {s.name === "HR" && (
+                <motion.span
+                  initial={{ opacity: 0, scale: 1.4 }}
+                  animate={on ? { opacity: 1, scale: 1 } : undefined}
+                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18, delay: 2.2 }}
+                  style={{ rotate: -8, color: STAMP, borderColor: STAMP }}
+                  className="order-last mt-5 mr-1 self-end rounded-[4px] border-2 px-2.5 py-1 text-center text-[11px] leading-tight font-bold tracking-[0.12em] uppercase mix-blend-multiply lg:absolute lg:top-5 lg:right-5 lg:m-0 [[data-theme=dark]_&]:mix-blend-normal"
+                >
+                  The one that
+                  <br />
+                  stood out
+                </motion.span>
+              )}
+              <p className={`mt-2.5 flex w-fit items-center gap-2 ${T.label} ${s.mine ? MINE_INK : "text-[var(--ink)]/70"}`}>
+                {s.mine && <i aria-hidden className="size-1.5 rounded-full bg-[var(--acc2)]" />}
+                {s.mine ? "Mine" : "The team's"}
+              </p>
+              {s.name === "CRM" && (
+                <ul className={`mt-4 space-y-1.5 ${body}`}>
+                  {s.items.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              )}
+              {s.name === "HR" && (
+                // the three things he had to learn before writing any of it: ticked off, then the note says so
+                <div className="mt-4 flex flex-wrap items-end gap-x-2 gap-y-1">
+                  <ul className={`space-y-2 ${body}`}>
+                    {s.items.map((x, k) => (
+                      <li key={x} className="flex items-start gap-2.5">
+                        <Check on={on} t={t(0.9 + k * 0.25, 0.4)} />
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="ml-auto flex items-start">
+                    <svg aria-hidden viewBox="0 0 40 34" className="mt-1 w-7 shrink-0 md:w-9" fill="none" stroke="var(--amber)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <motion.path d="M37 30 C 22 30, 10 22, 5 5" {...pen(1.65, 0.45)} />
+                      <motion.path d="M1 12 L5 4 L11 10" {...pen(2.05, 0.15)} />
+                    </svg>
+                    <motion.p
+                      initial={{ opacity: 0 }}
+                      animate={on ? { opacity: 1 } : undefined}
+                      transition={t(1.65)}
+                      style={HAND}
+                      className="rotate-[-3deg] pt-3 text-[clamp(1.2rem,1.5vw,1.45rem)] leading-[1.02] font-bold text-[var(--amber)]"
+                    >
+                      had to learn
+                      <br />
+                      all of this
+                      <br />
+                      before the code
+                    </motion.p>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {/* the foundation: the backend it all stands on, rebuilt under live schools */}
+        <div ref={base} className="mt-2 rounded-[10px] bg-[var(--desk)] px-3.5 py-4 md:px-6 md:py-5">
+          <p className={label}>The migration</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-[clamp(10px,1.4vw,20px)] gap-y-2 text-[clamp(1.7rem,3vw,3rem)] leading-none font-semibold tracking-[-0.045em]">
+            <span className="relative text-[var(--mute)]">
+              Scala
+              <motion.i aria-hidden initial={{ scaleX: 0 }} animate={on ? { scaleX: 1 } : undefined} transition={t(0.1, 0.4)} className="absolute inset-x-[-2%] top-[54%] h-[3px] origin-left rounded-full bg-[var(--ink)]/45" />
+            </span>
+            <svg aria-hidden viewBox="0 0 80 28" className="w-[1.3em]" fill="none" stroke="var(--acc2)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <motion.path d="M3 16 C 20 8, 44 21, 72 14" {...pen(0.4, 0.45)} />
+              <motion.path d="M62 6 L73 14 L63 22" {...pen(0.8, 0.15)} />
+            </svg>
+            <span>NestJS</span>
+            <span className="inline-flex items-center gap-2 self-center rounded-full bg-[var(--acc)]/25 px-3 py-1.5 text-[12px] font-semibold tracking-normal [[data-theme=dark]_&]:bg-[var(--acc)]/30">
+              <span aria-hidden className="relative size-1.5">
+                <span className="absolute inset-0 rounded-full bg-[var(--acc2)] motion-safe:animate-ping" style={{ animationDuration: "2s" }} />
+                <span className="absolute inset-0 rounded-full bg-[var(--acc2)]" />
+              </span>
+              Migrating
+            </span>
+          </div>
+          {/* the sentence on its own line, left: on desktop the READ pill rides the right edge */}
+          <p className={`mt-3 max-w-[40ch] text-balance ${body}`}>All while it stays live. You don&apos;t get to take a school offline.</p>
+        </div>
       </div>
 
-      <p ref={end} className={`mt-[16vh] max-w-[20ch] ${T.headline} text-[var(--mute)]`}>
-        {"The module that came out the other side was the one that".split(" ").map((w, i) => (
-          <Fragment key={i}>
-            <Fill p={ep} at={[0.03 + i * 0.04, 0.2 + i * 0.04]}>
-              {w}
-            </Fill>{" "}
-          </Fragment>
-        ))}
-        <span className="whitespace-nowrap text-[var(--amber)]">stood out</span>
-      </p>
-
-      <div className="mt-[10vh] flex flex-col items-start gap-6 pb-[4vh] md:flex-row md:items-center md:justify-between">
-        <p className={`max-w-[56ch] ${T.body} text-[var(--ink)]/75`}>
+      {/* the chapter's last row: the lesson, the site, the way on (the next sheet overlaps 6vh, hence the padding;
+          xl: room for the READ pill, which parks 3rem above this row) */}
+      <div className="mt-[6vh] flex flex-wrap items-center gap-x-6 gap-y-4 pb-[14vh] xl:mt-28">
+        <motion.p {...enter} className={`max-w-[46ch] ${T.body} text-[var(--ink)]/75 md:text-[17px]`}>
           Durbin taught me to walk into a domain I don&apos;t understand, learn it properly, and ship something people depend on daily.
-        </p>
+        </motion.p>
         <Visit href={DUR.href} />
+        <NextLink href="#more">{"There's more"}</NextLink>
       </div>
     </section>
   );
@@ -546,13 +540,11 @@ export function DurbinChapter() {
             ))
           }
         />
-        <motion.p {...enter} className={`-mt-[2vh] max-w-[38ch] px-5 pb-[14vh] md:ml-[42%] md:px-0 md:pr-12 ${T.lead} text-[var(--ink)]`}>
+        <motion.p {...enter} className={`-mt-[2vh] max-w-[38ch] px-5 pb-[6vh] md:ml-[42%] md:px-0 md:pr-12 ${T.lead} text-[var(--ink)]`}>
           Durbin is one platform for private schools: CRM, HR, finance and marketing, with an AI layer on top. Dozens of schools and {P.unit} run on it every day.
         </motion.p>
         <PhotoStory />
-        <Systems />
-        <LearnFirst />
-        <NextLink href="#more">{"There's more"}</NextLink>
+        <Platform />
       </Sheet>
     </MotionConfig>
   );

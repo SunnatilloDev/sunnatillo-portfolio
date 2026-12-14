@@ -1,14 +1,14 @@
 "use client";
 
 // Chapter 02: AI Admin, "the night edition". The one pinned scene of Selected work:
-// two facing pages on night. Left is type (her sentence, the hand-off, the numbers),
-// right is the evidence (the exchange, the real Telegram message, the paying businesses).
+// two facing pages on night. Left is type (her sentence, the numbers), right is the
+// evidence (the exchange, the real Telegram message landing under it, the paying businesses).
 // Every figure comes from `selected.aiadmin`.
 import { useRef, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { projects, selected } from "@/lib/content";
-import { Brand, Named, Fill, NextLink, Opener, ProjectIcon, SHORT, Sheet, T, Visit, enter, useMedia, useP, useReduce, type ChapterMeta } from "../kit";
+import { Brand, Named, Fill, NextLink, Opener, ProjectIcon, SHORT, Sheet, T, Visit, useMedia, useP, useReduce, type ChapterMeta } from "../kit";
 import { Facts } from "./facts";
 
 const A = selected.aiadmin;
@@ -122,15 +122,44 @@ function Row({ m, p, at, short, className = "" }: { m: Msg; p: MotionValue<numbe
   );
 }
 
-function Outro({ className = "" }: { className?: string }) {
+const TG_FONT = { fontFamily: '-apple-system, "SF Pro Text", system-ui, Roboto, sans-serif' };
+// Telegram's colours, warmed to the paper and darkened to 4.5:1; lights off it is Telegram's night bubble, warmed to the room
+const TG_SKIN =
+  "bg-[var(--tg)] text-[var(--tg-ink)] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] [--tg-ink:#000] [--tg-link:#2f74ad] [--tg-time:#676e75] [--tg:#fbf6ee] [html[data-theme=dark]_&]:shadow-[0_30px_60px_-24px_rgb(0_0_0/.9),inset_0_1px_0_rgb(255_200_97/.06)] [html[data-theme=dark]_&]:[--tg-ink:#f2e9dc] [html[data-theme=dark]_&]:[--tg-link:#71b7f5] [html[data-theme=dark]_&]:[--tg-time:#a3968b] [html[data-theme=dark]_&]:[--tg:#2c231d]";
+
+// 02:48, the hand-off: the real message drops in as a notification under the last line of the exchange.
+// Its slot opens as it lands (0fr to 1fr), and the transcript box is bottom-anchored once full,
+// so earlier lines scroll up like a chat: it never covers the line being read.
+function Handoff({ p, at }: { p: MotionValue<number>; at: number }) {
+  const rows = useTransform(p, [at, at + 0.03], ["0fr", "1fr"]);
   return (
-    <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${className}`}>
-      <Visit href={A.href} dark />
-      <p aria-hidden className={`${T.meta} text-white/55`}>
-        <span className="block text-white/85">{A.price}</span>
-        {P.stack.join(", ")}
-      </p>
-    </div>
+    <motion.div style={{ gridTemplateRows: rows }} className="grid">
+      <div className="min-h-0 overflow-hidden">
+        <In p={p} at={at} rise={-24} className="pt-6">
+          {/* ponytail: system font on purpose; it is Telegram's object, not ours. Do not switch to DM Sans. */}
+          <div lang="uz" style={TG_FONT} className={`w-full max-w-[22.5rem] rounded-[18px] px-3.5 pt-2.5 pb-3 text-[15px] leading-[1.35] ${TG_SKIN}`}>
+            <p className="mb-1.5 flex items-center gap-2 text-[12px] text-[var(--tg-time)]">
+              <Brand name="telegram" className="size-[18px]" />
+              <span className="font-semibold tracking-[0.02em] text-[var(--tg-ink)]/60 uppercase">Telegram</span>
+              <span className="ml-auto tabular-nums">02:48</span>
+            </p>
+            {TG_LINES.slice(0, -1).map((l, i) => (
+              <span key={l} className={`block ${i ? "" : "font-semibold"}`}>
+                {l}
+              </span>
+            ))}
+            <span className="block text-[var(--tg-link)] [overflow-wrap:anywhere]">{TG_LINES[TG_LINES.length - 1]}</span>
+          </div>
+        </In>
+        <In p={p} at={at + 0.03} className="mt-5 text-[clamp(1.15rem,1.6vw,1.5rem)] leading-[1.2] font-semibold tracking-[-0.02em] text-[var(--paper)]">
+          She asked at <span className="text-[var(--acc)] tabular-nums">02:47</span>. By <span className="text-[var(--acc)] tabular-nums">02:48</span> a real person had her name and number.{" "}
+          <span className="text-white/55">Nobody had to stay up.</span>
+        </In>
+        <In p={p} at={at + 0.05} className="mt-3 max-w-[56ch] text-[13px] leading-snug text-white/55">
+          What the person the lead is assigned to gets on <Named name="telegram">Telegram</Named>, word for word as the product sends it. In English: a new lead, Dilnoza, her phone, the business, and a link straight to her on the lead board. Times are illustrative.
+        </In>
+      </div>
+    </motion.div>
   );
 }
 
@@ -145,7 +174,7 @@ export function AIAdminChapter() {
   const still = useMotionValue(1);
   const flat = reduce || short;
   const p = flat ? still : live;
-  const lamp = useTransform(p, [0.6, 0.8], [0.1, 0.3]); // the room warms as morning arrives
+  const lamp = useTransform(p, [0.55, 0.8], [0.1, 0.3]); // the room warms as morning arrives
 
   const cell = flat ? "" : "[grid-area:1/1]";
   // beat 3's links stay in the tab order; focusing one before the beat is out jumps the pin to its end
@@ -176,12 +205,12 @@ export function AIAdminChapter() {
             </Fill>
           </>
         )}
+        sub={
+          <>
+            AI Admin answers a business&apos;s <Named name="instagram">Instagram</Named> and <Named name="telegram">Telegram</Named> messages around the clock, usually within a minute. It understands dialect and hands the owner a ready lead.
+          </>
+        }
       />
-      <motion.div {...enter} className="-mt-[2vh] px-5 pb-[10vh] md:grid md:grid-cols-12 md:gap-x-8 md:px-12">
-        <p className={`${T.body} max-w-[36ch] text-white/70 md:col-span-4 md:col-start-6 md:text-[17px]`}>
-          AI Admin answers a business&apos;s <Named name="instagram">Instagram</Named> and <Named name="telegram">Telegram</Named> messages around the clock, usually within a minute. It understands dialect and hands the owner a ready lead.
-        </p>
-      </motion.div>
 
       {/* the transcript for screen readers; the scene below is drawn for the eye, only its links stay exposed */}
       <article className="sr-only">
@@ -225,9 +254,9 @@ export function AIAdminChapter() {
         </p>
       </article>
 
-      {/* Taller pin on phone so each beat holds long enough to read. */}
-      <div ref={ref} data-norail className={flat ? "relative" : "relative h-[340vh] md:h-[260vh]"}>
-        <div className={flat ? "relative px-5 pb-[8vh] md:px-12" : "sticky top-0 h-[100svh] overflow-hidden px-5 pt-[10svh] md:flex md:flex-col md:px-12 md:pt-[76px] md:pb-[4vh]"}>
+      {/* Taller pin on phone so each beat holds long enough to read. Desktop keeps 10vh clear at the bottom: the READ pill rides there. */}
+      <div ref={ref} data-norail className={flat ? "relative" : "relative h-[240vh] md:h-[190vh]"}>
+        <div className={flat ? "relative px-5 pb-[8vh] md:px-12" : "sticky top-0 h-[100svh] overflow-hidden px-5 pt-[10svh] md:flex md:flex-col md:px-12 md:pt-[76px] md:pb-[10vh]"}>
           {/* a lamp left on, top right */}
           <motion.div
             aria-hidden
@@ -236,9 +265,9 @@ export function AIAdminChapter() {
           />
 
           <div className={flat ? "relative space-y-[12vh]" : "relative grid md:my-auto"}>
-            {/* 02:47 her sentence, and the exchange */}
-            <Beat p={p} at={[-1, 0.44]} still={flat} hide className={`${cell} ${spread} md:self-center`}>
-              <Beat p={p} at={[-1, 0.23]} still={flat} className={`${L} ${STAYS_MD}`}>
+            {/* 02:47 her sentence, the exchange, and 02:48 the hand-off landing under it */}
+            <Beat p={p} at={[-1, 0.58]} still={flat} hide className={`${cell} ${spread} md:self-center`}>
+              <Beat p={p} at={[-1, 0.2]} still={flat} className={`${L} ${STAYS_MD} ${flat ? "" : "self-center"}`}>
                 <p className={FOLIO}>
                   Uzbekistan, 02:47.<span className="text-white/55"> The owner is asleep.</span>
                 </p>
@@ -258,80 +287,42 @@ export function AIAdminChapter() {
                   ))}
                   <span className="text-[var(--acc)]">»</span>
                 </p>
-                <In p={p} at={0.15}>
+                <In p={p} at={0.13}>
                   <div className="mt-6 h-[2px] w-16 bg-[var(--acc)]" />
                   <p style={HAND} className="mt-3 text-[clamp(1.6rem,2.2vw,2.2rem)] leading-[1.05] [text-wrap:balance] font-medium text-[var(--acc)]/85">
                     {CHAT[0].gloss}
                   </p>
                 </In>
-                <In p={p} at={0.18} className={`mt-3 ${T.meta} text-white/55`}>
+                <In p={p} at={0.16} className={`mt-3 ${T.meta} text-white/55`}>
                   Khorezm dialect, typed in Cyrillic.
                 </In>
               </Beat>
 
-              <div className={R}>
-                <In p={p} at={0.245} className={HEAD}>
+              {/* a fixed box (the scene's full height): content centred while it fits, bottom-anchored once the hand-off lands */}
+              <div className={`${R} ${flat ? "" : "flex h-[84svh] flex-col justify-end overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_3rem)] md:h-[calc(100svh-76px-10vh)]"}`}>
+                {!flat && <i aria-hidden className="grow" />}
+                <In p={p} at={0.215} className={HEAD}>
                   <ProjectIcon id="ai-admin" className="mr-2 size-4 align-[-4px]" />
                   {FOOTNOTE}
                 </In>
                 <div className="mt-4">
                   {/* phone only, it repeats the hero; short phones drop it (and the closing note) so nothing clips */}
-                  {!flat && <Row m={CHAT[0]} p={p} at={0.245} short className="md:hidden [@media(max-height:720px)]:hidden" />}
+                  {!flat && <Row m={CHAT[0]} p={p} at={0.215} short className="md:hidden [@media(max-height:720px)]:hidden" />}
                   {CHAT.slice(1).map((m, i) => (
-                    <Row key={m.text} m={m} p={p} at={0.27 + i * 0.03} short={i === 1} />
+                    <Row key={m.text} m={m} p={p} at={0.245 + i * 0.035} short={i === 1} />
                   ))}
-                  <In p={p} at={0.36} className="border-t border-white/8 pt-4 text-[14px] leading-snug text-white/60 max-md:[@media(max-height:720px)]:hidden">
+                  <In p={p} at={0.35} className="border-t border-white/8 pt-4 text-[14px] leading-snug text-white/60 max-md:[@media(max-height:720px)]:hidden">
                     She wrote in Khorezm dialect. It understood, and answered in literary Uzbek.
                   </In>
                 </div>
-              </div>
-            </Beat>
-
-            {/* 02:48 the hand-off */}
-            <Beat p={p} at={[0.46, 0.66]} still={flat} hide className={`${cell} flex flex-col gap-8 md:grid md:grid-cols-12 md:items-start md:gap-x-8 md:gap-y-0 md:self-center`}>
-              <div className="md:[grid-area:1/1/2/7]">
-                <p className={FOLIO}>02:48.</p>
-                <p className="mt-6 text-[clamp(2rem,4.2vw,4.4rem)] leading-[1] font-semibold tracking-[-0.045em] text-[var(--paper)]">
-                  She asked at <span className="text-[var(--acc)] tabular-nums">02:47</span>. By <span className="text-[var(--acc)] tabular-nums">02:48</span> a real person had her name and number.
-                </p>
-                <In p={p} at={0.5} className={`mt-5 ${T.lead} text-white/55`}>
-                  Nobody had to stay up.
-                </In>
-              </div>
-              <div className="md:[grid-area:1/8/2/13]">
-                <p className={HEAD}>
-                  <Named name="telegram">Telegram</Named>, word for word as the product sends it. Times are illustrative.
-                </p>
-                <In p={p} at={0.52} rise={24}>
-                  <div
-                    lang="uz"
-                    // ponytail: system font on purpose; it is Telegram's object, not ours. Do not switch to DM Sans.
-                    style={{ fontFamily: '-apple-system, "SF Pro Text", system-ui, Roboto, sans-serif' }}
-                    // Telegram's own colours; lights off it is Telegram's night bubble, warmed to the room
-                    className="relative mt-5 w-full max-w-[20rem] rounded-[16px] rounded-bl-[4px] bg-[var(--tg)] px-3.5 pt-2 pb-1.5 text-[16px] leading-[1.35] text-[var(--tg-ink)] shadow-[0_30px_60px_-30px_rgb(0_0_0/.8)] [--tg-ink:#000] [--tg-link:#168acd] [--tg-time:#a1aab3] [--tg:#fff] md:max-w-[22.5rem] [html[data-theme=dark]_&]:shadow-[0_30px_60px_-24px_rgb(0_0_0/.9),inset_0_1px_0_rgb(255_200_97/.06)] [html[data-theme=dark]_&]:[--tg-ink:#f2e9dc] [html[data-theme=dark]_&]:[--tg-link:#71b7f5] [html[data-theme=dark]_&]:[--tg-time:#a3968b] [html[data-theme=dark]_&]:[--tg:#2c231d]"
-                  >
-                    {TG_LINES.slice(0, -1).map((l) => (
-                      <span key={l} className="block">
-                        {l}
-                      </span>
-                    ))}
-                    <span className="block text-[var(--tg-link)] [overflow-wrap:anywhere]">{TG_LINES[TG_LINES.length - 1]}</span>
-                    <span className="float-right mt-1 ml-3 text-[12px] text-[var(--tg-time)]">02:48</span>
-                    <span className="block clear-both" />
-                    <svg aria-hidden viewBox="0 0 9 17" className="absolute bottom-0 -left-[8px] h-[17px] w-[9px] fill-[var(--tg)]">
-                      <path d="M9 0v17H0c3.5-1.3 6.2-4 7.6-7.5C8.6 7 9 3.6 9 0Z" />
-                    </svg>
-                  </div>
-                </In>
-                <In p={p} at={0.56} className="mt-4 max-w-[40ch] text-[13px] leading-snug text-white/55">
-                  What the person the lead is assigned to gets. In English: a new lead, Dilnoza, her phone, the business, and a link straight to her on the lead board.
-                </In>
+                <Handoff p={p} at={0.39} />
+                {!flat && <i aria-hidden className="grow" />}
               </div>
             </Beat>
 
             {/* 07:30 the totals and the businesses: the text is in the transcript, the links stay real */}
-            <Beat p={p} at={[0.68, 9]} still={flat} keep className={`${cell} ${spread} md:self-center`}>
-              <Beat p={p} at={[-1, 0.79]} still={flat} hide className={`${L} ${STAYS_MD}`}>
+            <Beat p={p} at={[0.6, 9]} still={flat} keep className={`${cell} ${spread} md:self-center`}>
+              <Beat p={p} at={[-1, 0.74]} still={flat} hide className={`${L} ${STAYS_MD}`}>
                 <p className={FOLIO}>
                   07:30.<span className="text-white/55"> The owner wakes up.</span>
                 </p>
@@ -343,20 +334,20 @@ export function AIAdminChapter() {
                   </span>{" "}
                   the way hers did.
                 </p>
-                <In p={p} at={0.73} className="mt-6 text-[15px] leading-snug text-white/60">
+                <In p={p} at={0.65} className="mt-6 text-[15px] leading-snug text-white/60">
                   About 1 in {ONE_IN}. <Named name="instagram">Instagram</Named> brought {fmt(A.channels[0][1])} of the conversations, <Named name="telegram">Telegram</Named> {fmt(A.channels[1][1])}.
                 </In>
               </Beat>
 
               <div className={R} onFocusCapture={reveal}>
-                <In p={p} at={0.81} hide className={HEAD}>
+                <In p={p} at={0.76} hide className={HEAD}>
                   The businesses that pay for it.
                 </In>
                 <ul className="mt-4">
                   {A.clients.map((c, i) => {
                     const [pre, post] = c.extra?.split("Telegram") ?? [];
                     return (
-                      <In key={c.handle} li keep p={p} at={0.83 + i * 0.025} className="border-t border-white/10 py-4">
+                      <In key={c.handle} li keep p={p} at={0.78 + i * 0.025} className="border-t border-white/10 py-4">
                         <p aria-hidden className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--paper)] md:text-[20px]">
                           {c.name} <span className="text-[15px] font-normal tracking-normal text-white/55">{c.what}</span>
                         </p>
@@ -386,11 +377,12 @@ export function AIAdminChapter() {
                     );
                   })}
                 </ul>
-                <In p={p} at={0.91} hide className={`mt-8 ${T.lead} text-[var(--paper)]`}>
+                <In p={p} at={0.87} hide className={`mt-8 ${T.lead} text-[var(--paper)]`}>
                   <span className="text-white/45">Every morning starts with</span> a list of people who want to buy.
                 </In>
-                <In p={p} at={0.94} keep>
-                  <Outro className="mt-6" />
+                <In p={p} at={0.9} hide className={`mt-6 ${T.meta} text-white/55`}>
+                  <span className="block text-white/85">{A.price}</span>
+                  {P.stack.join(", ")}
                 </In>
               </div>
             </Beat>
@@ -398,9 +390,11 @@ export function AIAdminChapter() {
         </div>
       </div>
 
-      <NextLink href="#hrhub" dark>
-        Next: HRHub
-      </NextLink>
+      {/* the chapter's last row, after the pin; 12vh under it because the next sheet overlaps the bottom 6vh */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 pb-[12vh] md:px-12">
+        <Visit href={A.href} dark />
+        <NextLink href="#hrhub">Next: HRHub</NextLink>
+      </div>
     </Sheet>
   );
 }

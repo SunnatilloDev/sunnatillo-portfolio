@@ -224,8 +224,9 @@ function Report() {
   const [open, setOpen] = useState(false);
   const study = P.caseStudy ?? [];
   return (
-    <div className="mt-[10vh] grid border-t border-[var(--ink)]/12 pt-8 lg:mt-[12vh] lg:grid-cols-12 lg:gap-x-10">
-      <div className="lg:col-span-4">
+    // one column: the spec line, then the last row full width, so the READ pill can park over its right end
+    <div className="mt-[10vh] border-t border-[var(--ink)]/12 pt-8 lg:mt-[12vh]">
+      <div className="max-w-[46ch]">
         <p className={label}>Built with</p>
         {/* Breaks fall between tools, never inside "LLMs via OpenRouter". */}
         <p className={`mt-3 text-balance ${META_INK} leading-relaxed`}>
@@ -240,7 +241,7 @@ function Report() {
           ))}
         </p>
       </div>
-      <div className="mt-8 lg:col-span-8 lg:mt-0">
+      <div className="mt-8">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
           <Visit href={W.href} />
           {study.length > 0 && (
@@ -257,6 +258,7 @@ function Report() {
               </span>
             </button>
           )}
+          <NextLink href="#ai-admin">Next: AI Admin</NextLink>
         </div>
         {open && (
           <motion.section
@@ -300,12 +302,12 @@ export function WritifyChapter() {
   return (
     <Sheet meta={META} facts={<Facts meta={META} />}>
       <Opener meta={META} headline={(p) => <Headline p={reduce ? one : p} />} />
-      <div className="px-5 pb-[8vh] md:px-12 lg:pb-[10vh]">
+      {/* 12vh under the last row: the next sheet overlaps the bottom 6vh */}
+      <div className="px-5 pb-[12vh] md:px-12">
         <Stats reduce={reduce} />
         <Voices reduce={reduce} />
         <Report />
       </div>
-      <NextLink href="#ai-admin">Next: AI Admin</NextLink>
     </Sheet>
   );
 }

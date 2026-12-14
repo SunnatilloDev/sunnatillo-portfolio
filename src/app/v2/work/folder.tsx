@@ -2,9 +2,10 @@
 
 // The projects folder between the Story and Selected work. Saffron card stock,
 // lit from the top right, four index dividers that rise out of it as you scroll in.
-// Each tab jumps to its chapter, the folder itself opens the whole section.
+// Each tab jumps to its chapter and shows its headline figure, the folder itself opens the
+// first one. Under it, two more tabs pick story or facts. It is also the #work anchor.
 // Not pinned: the scroll only lifts the sheets, hover and the pointer do the rest.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   cubicBezier,
   motion,
@@ -14,21 +15,12 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { projects } from "@/lib/content";
-import { EASE, Named, Fill, GRAIN, ProjectIcon, T, useP, useReduce } from "../kit";
+import { EASE, Fill, GRAIN, ProjectIcon, READ_MIN, T, setRead, useP, useRead, useReduce, type Read } from "../kit";
 
 const ease = cubicBezier(...EASE);
 
-// What each divider says on its strip.
-const ROLE: Record<string, ReactNode> = {
-  Writify: "AI examiner for IELTS writing. Founder, built solo.",
-  "AI Admin": (
-    <>
-      Sales assistant for <Named name="instagram">Instagram</Named> and <Named name="telegram">Telegram</Named>. Founder, built solo.
-    </>
-  ),
-  HRHub: "The API behind its employee app. Full-stack.",
-  Durbin: "CRM and HR for private schools. Team of ten.",
-};
+// Each strip: the project's headline figure (its `unit`), then who built it.
+const WHO: Record<string, string> = { Writify: "solo", "AI Admin": "solo", Durbin: "team of ten" };
 // back to front: paper gets a touch warmer the deeper it sits in the folder's shade.
 // The tones are vars on the section (LIGHTS), so the lights-off room can swap them.
 const TONE = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)"];
@@ -52,14 +44,12 @@ function Divider({
   i,
   q,
   hot,
-  step,
   active,
   setActive,
 }: {
   i: number;
   q: MotionValue<number>;
   hot: MotionValue<number>;
-  step: MotionValue<number>;
   active: number | null;
   setActive: (i: number | null) => void;
 }) {
@@ -69,9 +59,10 @@ function Divider({
   // hover pulls a sheet out by pushing the ones in front of it down, so its line is never covered
   useEffect(() => lift.set(active === null ? 0 : active === i ? -2 : i > active ? 8 : 0), [active, i, lift]);
   // rise is a % of the sheet's own height: the back sheet climbs highest, a staircase of
-  // tabs. One step = a tab plus a line of text, so no tab ever sits on another sheet's line.
-  const y = useTransform([r, hot, lift, step], ([r, h, l, s]: number[]) => `${-r * (6 + (3 - i) * s) - h * 3 + l}%`);
+  // tabs. One step (22%) = a tab plus the figure's line, so no tab ever sits on another sheet's line.
+  const y = useTransform([r, hot, lift], ([r, h, l]: number[]) => `${-r * (6 + (3 - i) * 22) - h * 3 + l}%`);
   const tone = TONE[i];
+  const [n, ...what] = p.unit.split(" ");
   return (
     <motion.a
       href={`#${p.title.toLowerCase().replace(/ /g, "-")}`}
@@ -90,10 +81,63 @@ function Divider({
         <span className="text-[13px] font-semibold tracking-[-0.01em] whitespace-nowrap max-md:text-[12.5px]">{p.title}</span>
       </span>
       <span aria-hidden className="absolute inset-0 rounded-[inherit] opacity-[.05] mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
-      <span className="relative block px-[4%] pt-[7px] text-[13px] leading-[1.3] font-medium text-[var(--ink)]/70 max-md:pt-[6px] max-md:text-[12px]">
-        {ROLE[p.title]}
+      {/* the figure scales with the folder (22px at full size, 15px on a phone), so its line always fits one step */}
+      <span className="relative block px-[4%] pt-[calc(var(--w)*.01)] text-[13px] leading-none font-medium whitespace-nowrap text-[var(--ink)]/70 max-md:text-[12px]">
+        <b className="mr-[.1em] text-[calc(var(--w)*.048)] font-semibold tracking-[-0.02em] text-[color-mix(in_oklab,var(--amber)_65%,var(--ink))] tabular-nums">{n}</b> {what.join(" ")}
+        {WHO[p.title] && ` · ${WHO[p.title]}`}
       </span>
     </motion.a>
+  );
+}
+
+/* ── Story or facts: two more tabs of the same stock, same radios as the READ pill ── */
+
+// The picked look is CSS keyed on <html data-read>, so it is right before hydration. Literal strings: Tailwind reads them.
+const PICK: Record<Read, { say: string; tab: string; on: string; off: string }> = {
+  story: {
+    say: "the whole story",
+    tab: "bg-[var(--acc)] text-[var(--night)] [[data-read=facts]_&]:bg-[var(--t0)] [[data-read=facts]_&]:text-[var(--ink)]/70",
+    on: "inline-block [[data-read=facts]_&]:hidden",
+    off: "hidden [[data-read=facts]_&]:inline-block",
+  },
+  facts: {
+    say: "just the facts",
+    tab: "bg-[var(--t0)] text-[var(--ink)]/70 [[data-read=facts]_&]:bg-[var(--acc)] [[data-read=facts]_&]:text-[var(--night)]",
+    on: "hidden [[data-read=facts]_&]:inline-block",
+    off: "inline-block [[data-read=facts]_&]:hidden",
+  },
+};
+
+function ReadPick() {
+  const mode = useRead();
+  return (
+    <fieldset className="mt-5 flex min-w-0 flex-wrap items-end justify-center gap-x-6 gap-y-3">
+      <legend className="sr-only">How much time do you have?</legend>
+      {/* the tabs stand on a sliver of the same sheet */}
+      <div className="flex gap-1.5 rounded-[3px] px-2 shadow-[inset_0_-5px_0_var(--t0),0_1px_0_color-mix(in_srgb,var(--ink)_8%,transparent)]">
+        {(["story", "facts"] as const).map((m) => (
+          <label key={m} className="cursor-pointer rounded-t-[8px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink)]">
+            <input type="radio" name="v2-read" value={m} checked={mode === m} onChange={() => setRead(m)} className="sr-only" />
+            <span
+              className={`mb-[5px] flex items-center gap-2 rounded-t-[8px] px-3 py-2 text-left text-[12.5px] leading-tight font-semibold tabular-nums shadow-[0_-6px_10px_-8px_rgb(70_35_0/.22)] transition-colors duration-300 motion-reduce:transition-none md:whitespace-nowrap ${PICK[m].tab}`}
+            >
+              <svg aria-hidden viewBox="0 0 28 28" className={`size-3.5 shrink-0 rounded-full bg-[var(--night)] ${PICK[m].on}`}>
+                <path d="M8.5 14.5l3.6 3.6 7.4-7.6" fill="none" stroke="var(--acc)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <i aria-hidden className={`size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--ink)_25%,transparent)] ${PICK[m].off}`} />
+              {/* phones: the time over the words, so both tabs fit side by side */}
+              <span>
+                About {READ_MIN[m]} min<span className="max-md:hidden"> · </span>
+                <span className="font-medium max-md:block">{PICK[m].say}</span>
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="-rotate-3 text-[21px] leading-none font-bold text-[var(--amber)] md:mb-1 md:text-[24px]" style={{ fontFamily: "var(--font-hand)" }}>
+        in a rush? no hard feelings
+      </p>
+    </fieldset>
   );
 }
 
@@ -108,8 +152,9 @@ export function Folder() {
   const workX = useTransform(drift, [0, 1], reduce ? ["0%", "0%"] : ["8%", "-8%"]);
   const scale = useTransform(q, [0.1, 0.5], [0.94, 1], { ease });
   const open = useTransform(q, [0.22, 0.68], [0, 1], { ease });
-  const capO = useTransform(q, [0.82, 1], [0, 1]);
-  const capY = useTransform(q, [0.82, 1], [12, 0]);
+  // settled by the time the section top meets the viewport top (q is about .95 there)
+  const capO = useTransform(q, [0.7, 0.9], [0, 1]);
+  const capY = useTransform(q, [0.7, 0.9], [12, 0]);
 
   // pointer (mouse only): tilt toward the cursor, the light slides across the flap
   const sx = useSpring(0, { stiffness: 120, damping: 16, mass: 0.6 });
@@ -125,23 +170,14 @@ export function Folder() {
   const sheenY = useTransform(sy, (v) => `${v * 60}%`);
   const sheenO = useTransform(hot, [0, 1], [0.5, 1]);
 
-  // phones get taller steps so the role line has room for two lines
-  const step = useMotionValue(20);
-  useEffect(() => {
-    const mq = matchMedia("(max-width: 767px)");
-    const f = () => step.set(mq.matches ? 25 : 20);
-    f();
-    mq.addEventListener("change", f);
-    return () => mq.removeEventListener("change", f);
-  }, [step]);
-
   const [active, setActive] = useState<number | null>(null);
 
   return (
     <section
       ref={ref}
+      id="work"
       aria-labelledby="folder-title"
-      className={`relative z-[1] bg-[var(--desk)] ${LIGHTS}`}
+      className={`relative bg-[var(--desk)] pb-[10vh] ${LIGHTS}`}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || reduce) return;
         sx.set(e.clientX / innerWidth - 0.5);
@@ -152,8 +188,9 @@ export function Folder() {
         sy.set(0);
       }}
     >
-      {/* the paper above lies on the desk Selected work is laid out on */}
-      <div className="relative flex min-h-[680px] h-[120vh] flex-col items-center justify-center overflow-x-clip rounded-b-[clamp(24px,3vw,44px)] bg-[var(--paper)] px-5 pb-[6vh] shadow-[0_30px_60px_-40px_rgb(40_20_0/.35)] [--w:min(84vw,400px)] md:[--w:clamp(320px,31vw,460px)]">
+      {/* the paper above lies on the desk Selected work is laid out on; the first chapter lands on the strip of desk below.
+          72px: the header's room, since the header's Work link lands on this section's top */}
+      <div className="relative z-[1] flex min-h-[100svh] flex-col items-center justify-center overflow-x-clip rounded-b-[clamp(24px,3vw,44px)] bg-[var(--paper)] px-5 pt-[72px] pb-[6vh] shadow-[0_30px_60px_-40px_rgb(40_20_0/.35)] [--w:min(84vw,400px)] md:[--w:clamp(320px,31vw,460px)]">
         {/* phones: the folder covers all but slivers of the word, so it's left out there */}
         <motion.p
           aria-hidden
@@ -166,12 +203,15 @@ export function Folder() {
         <h2 id="folder-title" className={`relative ${T.lead} text-[var(--ink)]`}>
           <Fill p={q} at={[0.05, 0.35]}>
             Curious? Check out my
+          </Fill>{" "}
+          {/* desktop: the "Work" watermark finishes the sentence; phones have no watermark, so the word shows */}
+          <Fill p={q} at={[0.05, 0.35]} className="md:sr-only">
+            work
           </Fill>
-          <span className="sr-only"> work</span>
         </h2>
 
         {/* top margin = how far the back divider climbs above the folder, plus air under the line */}
-        <nav aria-label="Selected work, four projects" className="relative mt-[calc(var(--w)*.7)] [perspective:1600px] md:mt-[calc(var(--w)*.5)] md:[perspective:1100px]">
+        <nav aria-label="Selected work, four projects" className="relative mt-[calc(var(--w)*.6)] [perspective:1600px] md:mt-[calc(var(--w)*.5)] md:[perspective:1100px]">
           <motion.div
             style={{ scale, rotateX: rotX, rotateY: rotY }}
             onPointerEnter={(e) => e.pointerType === "mouse" && !reduce && hot.set(1)}
@@ -209,7 +249,7 @@ export function Folder() {
               ))}
 
               {projects.slice(0, 4).map((p, i) => (
-                <Divider key={p.id} i={i} q={q} hot={hot} step={step} active={active} setActive={setActive} />
+                <Divider key={p.id} i={i} q={q} hot={hot} active={active} setActive={setActive} />
               ))}
 
               <motion.div aria-hidden style={{ opacity: shade }} className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] rounded-b-[10px] bg-[linear-gradient(0deg,rgb(90_45_0/.55),transparent)]" />
@@ -217,8 +257,8 @@ export function Folder() {
 
             {/* front flap: card stock, hinged at the bottom, falls toward you as it opens */}
             <motion.a
-              href="#work"
-              aria-label="Open all selected work"
+              href="#writify"
+              aria-label="Open all selected work, from the first project"
               style={{ rotateX: flap, z: 1, background: FLAP, maskImage: NOTCH, WebkitMaskImage: NOTCH }}
               className="absolute inset-x-0 bottom-0 h-[80%] origin-bottom overflow-hidden rounded-[10px] rounded-b-[6px] outline-none will-change-transform [backface-visibility:hidden] focus-visible:shadow-[inset_0_0_0_2px_var(--ink)]"
             >
@@ -242,7 +282,7 @@ export function Folder() {
                     SELECTED WORK
                   </span>
                   <span className="mt-[5%] block text-[clamp(1.55rem,2.3vw,2.25rem)] leading-none font-bold text-[var(--ink)]/85" style={{ fontFamily: "var(--font-hand)" }}>
-                    {/* the owner's name, like any folder: "Four of many" is the very next headline */}
+                    {/* the owner's name, like any folder: "Four of many" is the line under it */}
                     Sunnatillo R.
                   </span>
                 </span>
@@ -252,10 +292,10 @@ export function Folder() {
           </motion.div>
         </nav>
 
-        <motion.p style={{ opacity: capO, y: capY }} className={`relative mt-[7vh] text-center ${T.body} font-medium text-[var(--ink)]/75`}>
-          Pick a tab, or open the whole folder.
-          <span className={`mt-1 block ${T.meta} text-[var(--ink)]/70`}>Or keep scrolling ↓</span>
-        </motion.p>
+        <motion.div style={{ opacity: capO, y: capY }} className="relative mt-8 flex flex-col items-center text-center md:mt-[7vh]">
+          <p className={`${T.lead} text-balance text-[var(--ink)]`}>Four of many. The rest are at the end.</p>
+          <ReadPick />
+        </motion.div>
       </div>
     </section>
   );

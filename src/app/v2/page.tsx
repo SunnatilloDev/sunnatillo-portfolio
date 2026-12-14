@@ -26,6 +26,8 @@ html[data-theme=dark] .v3{--sheet:#211a15;--desk:#100c0a;--paper:#17120f;--ink:#
 /* the hero's night photo sits on the lit one and fades in when the lights go */
 .night{opacity:0;transition:opacity .4s ease}
 html[data-theme=dark] .night{opacity:1}
+.day{transition:opacity .4s ease}
+html[data-theme=dark] .day{opacity:0}
 /* and the lit one goes once the fade is done, so a dark load never shows it while the night one arrives */
 html[data-theme=dark] [data-hero]{visibility:hidden;transition:visibility 0s .4s}
 /* the first-visit note by the switch: written in a moment after the hero settles, gone once tried */

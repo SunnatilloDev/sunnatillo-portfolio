@@ -22,7 +22,7 @@ export type Project = {
   unit: string;
   stack: string[];
   href?: string;
-  // `unit` is the row's headline figure ("500+ users": number, then what it counts).
+  // `unit` is the row's headline figure ("558 students": number, then what it counts).
   // `stats` are the supporting figures in the open view; never repeat `unit` there.
   stats?: [string, string][];
   team?: string; // spec sheet: who built it
@@ -38,7 +38,7 @@ export const projects: Project[] = [
     role: "Founder & Full-Stack Dev",
     summary:
       "An AI examiner for IELTS writing: band scores, detailed feedback and a personal study plan. Built solo, with a workspace for teaching centres, mock exams, a Telegram bot and Click payments.",
-    unit: "500+ users",
+    unit: "558 students", // = selected.writify.tally[0]
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "LLMs via OpenRouter", "Click"],
     href: "https://writify.uz",
     stats: [["400+", "essays submitted"], ["<1 min", "from essay to feedback"], ["481", "commits"]],
@@ -77,7 +77,7 @@ export const projects: Project[] = [
     role: "Founder & Full-Stack Dev",
     summary:
       "An AI sales assistant that answers a shop's Instagram and Telegram customers around the clock, understands questions typed in dialect, and hands the business a ready lead with a phone number. Built solo.",
-    unit: "4,300+ chats",
+    unit: "4,772 chats", // = selected.aiadmin.totals[0]
     stack: ["Next.js", "TypeScript", "LLMs", "Instagram API", "Telegram"],
     href: "https://aiadmin.uz",
     stats: [["570+", "leads handed to sellers"], ["<1 min", "to answer a customer, usually"], ["150", "commits"]],
@@ -93,7 +93,7 @@ export const projects: Project[] = [
     unit: "80+ companies",
     stack: ["Laravel", "Flutter", "OpenAPI", "Telegram alerts"],
     href: "https://hrhub.uz",
-    stats: [["2,500+", "employees use it"], ["4", "checks on every check-in"], ["2", "platforms: iOS and Android"]],
+    stats: [["2,500+", "employees use it"], ["3", "checks on every check-in"], ["2", "platforms: iOS and Android"]],
     when: "Oct 2026 to now",
   },
   {

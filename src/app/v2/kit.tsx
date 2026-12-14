@@ -134,7 +134,7 @@ export type ChapterMeta = {
 // The visitor's pick lives on <html data-read="facts"> (set before paint in the root layout) and
 // in localStorage. CSS shows one body; React state is only for the radios' `checked`.
 export type Read = "story" | "facts";
-// ponytail: measured Dec 2026. Story is 21.5 screens / ~1,000 words at 1440 (23.6 at 390);
+// ponytail: measured Dec 2026. Story is 15 screens / ~1,000 words at 1440 (17.6 at 390);
 // facts are ~3.5 screens / ~280 words. Re-measure when a chapter changes.
 export const READ_MIN = { story: 4, facts: 1 } as const;
 const sub = (cb: () => void) => (addEventListener("v2-read", cb), () => removeEventListener("v2-read", cb));
@@ -162,7 +162,7 @@ export function setRead(mode: Read, landId?: string) {
 }
 
 // ponytail: story screens per chapter at 1440 (Dec 2026), the weights behind "time left". Re-measure with READ_MIN.
-const SCREENS = [2.6, 3.8, 6.3, 8.7];
+const SCREENS = [2.4, 3, 3.7, 5.9];
 const ALL = SCREENS.reduce((a, b) => a + b);
 // minutes of the whole story still ahead, from progress p (0..1) through chapter i
 const storyLeft = (i: number, p: number) => Math.max(1, Math.round((READ_MIN.story * (SCREENS[i] * (1 - p) + SCREENS.slice(i + 1).reduce((a, b) => a + b, 0))) / ALL));
@@ -181,8 +181,9 @@ const askedYet = () => {
 const HAND = { fontFamily: "var(--font-hand)" };
 export const mins = (n: number) => `${n} ${n === 1 ? "minute" : "minutes"}`;
 
-// ponytail: a sticky control in an absolute track (no layout) from about half a screen into the story to just above the
-// NextLink rule (its 20vh padding plus the link's line). It rides the viewport bottom and parks above the way onward. It names both modes with the
+// ponytail: a sticky control in an absolute track (no layout) from about half a screen into the story to 1rem above the
+// chapter's last row (the one holding NextLink, measured as you scroll, so any wrap or padding works). It rides the viewport bottom
+// and parks above the way onward, never on it (so each chapter keeps ~60px clear over the right end of that row). It names both modes with the
 // time left in each, so the facts are one tap away at any point. Once per device, on a first visit, the pill widens to offer the
 // facts half way into Writify (or as you enter a later chapter if you skipped ahead). A fast scroll that carries the note
 // out of its chapter before it was seen hands it to the chapter you stop in. It folds back after 6s or a short scroll. In facts mode it hides with the story:
@@ -199,6 +200,8 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
   const at = useRef({ y: 0, seen: false });
   const pill = useRef<HTMLDivElement>(null);
   const x = useRef<HTMLButtonElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const parked = useRef("");
   const remember = () => {
     at.current.seen = true;
     try {
@@ -212,8 +215,20 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
   };
   useMotionValueEvent(p, "change", (v) => {
     setLeft(storyLeft(i, v));
+    // the track ends 1rem above the last row: its top in the story by offsets (transforms and pins don't move them)
+    const row = sheet.current?.querySelector("[data-next]")?.parentElement;
+    const story = track.current?.parentElement;
+    if (row && story) {
+      let top = 0;
+      for (let e: HTMLElement | null = row; e && e !== story; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+      const park = `${story.offsetHeight - top + 16}px`;
+      if (park !== parked.current) track.current!.style.setProperty("--park", (parked.current = park));
+    }
     // screen left before the next sheet (it overlaps by 6vh) reaches the viewport bottom
-    const room = (sheet.current?.getBoundingClientRect().bottom ?? 0) - innerHeight * 1.06;
+    const bottom = sheet.current?.getBoundingClientRect().bottom ?? 0;
+    const room = bottom - innerHeight * 1.06;
+    // the next sheet is half way up and its own pill is about to show: the parked one steps out, so there is never two
+    track.current?.toggleAttribute("data-gone", bottom <= innerHeight * 0.52);
     if (nudge) {
       if (v <= 0 || room < 0) {
         if (!at.current.seen) asked = false; // unseen: the next chapter offers it
@@ -263,7 +278,7 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
   // the offer lives inside the pill: it widens in place (never taller), so no card ever sits over the reading text
   const grow = { initial: { width: 0, opacity: 0 }, animate: { width: "auto", opacity: 1 }, exit: { width: 0, opacity: 0 }, transition: { duration: 0.4, ease: EASE } };
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-col xl:top-[max(68px,55svh)] xl:bottom-[calc(20vh+clamp(2.4rem,4.5vw,4.5rem)+1rem)] xl:justify-end">
+    <div ref={track} className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-col transition-[opacity,visibility] duration-300 data-[gone]:invisible data-[gone]:opacity-0 xl:top-[max(68px,55svh)] xl:bottom-[var(--park,20vh)] xl:justify-end">
       <div className="flex flex-col items-end px-5 md:px-12 xl:sticky xl:bottom-6">
         {/* polite: the offer is read out when it appears, focus stays where it is */}
         <p aria-live="polite" className="sr-only">
@@ -336,7 +351,7 @@ export function Sheet({ meta, facts, className = "", children }: { meta: Chapter
       {/* jump target above the sheet: Lenis ignores scroll-margin, the fixed header would cover the name */}
       <span id={meta.id} aria-hidden className="absolute -top-16 block" />
       <div data-story className="relative">
-        {/* first in tab order: its resting place at the end of the track sits under the next sheet */}
+        {/* first in tab order: it rests just above the chapter's last row */}
         {facts && <ReadSwitch meta={meta} sheet={ref} />}
         {children}
       </div>
@@ -359,8 +374,8 @@ export function Tab({ meta }: { meta: ChapterMeta }) {
   );
 }
 
-// One shout (the name), then a voice (the headline). Nothing else.
-export function Opener({ meta, headline }: { meta: ChapterMeta; headline: (p: MotionValue<number>) => ReactNode }) {
+// One shout (the name), then a voice (the headline), and at most one quiet line under it.
+export function Opener({ meta, headline, sub }: { meta: ChapterMeta; headline: (p: MotionValue<number>) => ReactNode; sub?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const p = useP(ref, ["start 0.75", "start 0.05"]);
   const night = meta.dark;
@@ -389,21 +404,24 @@ export function Opener({ meta, headline }: { meta: ChapterMeta; headline: (p: Mo
         ))}
       </ul>
       <p className={`mt-[8vh] max-w-[22ch] ${T.headline} ${night ? "text-white/45" : "text-[var(--mute)]"}`}>{headline(p)}</p>
+      {sub && (
+        <motion.p {...enter} className={`mt-8 max-w-[36ch] ${T.body} md:mt-10 md:ml-[42%] md:text-[17px] ${night ? "text-white/70" : "text-[var(--ink)]/75"}`}>
+          {sub}
+        </motion.p>
+      )}
     </div>
   );
 }
 
-// The end of a chapter: one link onward.
-export function NextLink({ href, children, dark }: { href: string; children: string; dark?: boolean }) {
+// The end of a chapter: one link onward, inline at the end of the chapter's last row (no band of its own).
+export function NextLink({ href, children }: { href: string; children: string; dark?: boolean }) {
   return (
-    <div className={`mx-5 flex justify-end border-t py-[10vh] md:mx-12 ${dark ? "border-white/10" : "border-[var(--ink)]/12"}`}>
-      <a href={href} className="group inline-flex items-center gap-4 text-[clamp(1.6rem,3vw,3rem)] font-semibold tracking-[-0.04em]">
-        {children}
-        <svg viewBox="0 0 24 24" aria-hidden className="size-[.8em] transition-transform duration-300 group-hover:translate-x-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 12h16M14 6l6 6-6 6" />
-        </svg>
-      </a>
-    </div>
+    <a href={href} data-next className="group ml-auto inline-flex items-center gap-3 text-[clamp(1.3rem,2.1vw,1.9rem)] font-semibold tracking-[-0.03em]">
+      {children}
+      <svg viewBox="0 0 24 24" aria-hidden className="size-[.8em] transition-transform duration-300 group-hover:translate-x-2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 12h16M14 6l6 6-6 6" />
+      </svg>
+    </a>
   );
 }
 
