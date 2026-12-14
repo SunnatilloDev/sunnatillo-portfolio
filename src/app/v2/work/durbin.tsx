@@ -156,7 +156,7 @@ const LOGIN: PrintDef = {
 };
 const TEAM: PrintDef = {
   ph: PH.team,
-  alt: "The Durbin team in the meeting room. I'm standing at the back on the far left, next to the colleague I argued with most and my best friend in the hoodie. Seated: the team comedian, our CEO in the centre and our PM on the right.",
+  alt: "The Durbin team in the meeting room. I'm standing at the back on the far left, next to a colleague I loved debating with and my best friend in the hoodie. Seated: the team comedian, our CEO in the centre and our PM on the right.",
   cap: "The Durbin team.",
   tilt: 0.6,
   drift: 1.5,
@@ -174,8 +174,8 @@ const TEAM: PrintDef = {
     // ponytail: face points measured by eye on team.jpg; move them with the photo if it is ever re-cropped
     {
       // back row, middle
-      m: { s: [50, -44], c: [[49, -24], [52, 4], [50, 23]], side: "above", lines: ["we argued about everything.", aside("he was wrong. but funny.")], r: 1.5 },
-      d: { s: [105, 3], c: [[95, 0], [66, 4], [54, 21]], side: "right", lines: ["we argued", "about everything.", aside("he was wrong."), aside("but funny.")], r: 1.5 },
+      m: { s: [50, -44], c: [[49, -24], [52, 4], [50, 23]], side: "above", lines: ["we argued about everything.", aside("still my favourite arguments.")], r: 1.5 },
+      d: { s: [105, 3], c: [[95, 0], [66, 4], [54, 21]], side: "right", lines: ["we argued", "about everything.", aside("still my favourite"), aside("arguments.")], r: 1.5 },
     },
     {
       // back row, hoodie
@@ -184,8 +184,8 @@ const TEAM: PrintDef = {
     },
     {
       // seated, right
-      m: { s: [96, 133], c: [[99, 112], [97, 80], [87, 60]], side: "belowR", lines: ["our PM.", "worst taste in music", aside("I survived it. barely.")], r: -2 },
-      d: { s: [105, 72], c: [[97, 78], [90, 72], [86, 58]], side: "right", lines: ["our PM.", "worst music taste", "in the building.", aside("I survived it. barely.")], r: -2 },
+      m: { s: [96, 133], c: [[99, 112], [97, 80], [87, 60]], side: "belowR", lines: ["our PM.", "in charge of the playlist", aside("it grew on me. mostly.")], r: -2 },
+      d: { s: [105, 72], c: [[97, 78], [90, 72], [86, 58]], side: "right", lines: ["our PM.", "in charge of", "the office playlist.", aside("it grew on me. mostly.")], r: -2 },
     },
     {
       // seated, left
@@ -430,7 +430,7 @@ function Systems() {
   );
 }
 
-/* ── The slowest developer ─────────────────────────────────────────── */
+/* ── Learn the domain first ────────────────────────────────────────── */
 
 const LEARNED = ["How a school tracks attendance", "How teachers and staff get paid", "How it manages its people"];
 
@@ -450,41 +450,41 @@ function Tick({ p, i, children }: { p: MotionValue<number>; i: number; children:
   );
 }
 
-function Slowest() {
+function LearnFirst() {
   const top = useRef<HTMLDivElement>(null);
   const p = useRP(top, ["start 0.85", "end 0.5"]);
   const pill = useTransform(p, [0.4, 0.6], ["inset(0% 100% 0% 0% round 999px)", "inset(0% 0% 0% 0% round 999px)"]);
-  const peace = useTransform(p, [0.65, 0.85], [0, 1]);
-  const peaceY = useTransform(p, [0.65, 0.85], [16, 0]);
+  const sub = useTransform(p, [0.65, 0.85], [0, 1]);
+  const subY = useTransform(p, [0.65, 0.85], [16, 0]);
   const list = useRef<HTMLUListElement>(null);
   const lp = useRP(list, ["start 0.85", "end 0.55"]);
   const end = useRef<HTMLParagraphElement>(null);
   const ep = useRP(end, ["start 0.85", "end 0.5"]);
   const PILL = "inline-block rounded-full px-[0.22em] pb-[0.04em] leading-[1.02]";
   return (
-    <section aria-labelledby="durbin-slowest" className="px-5 pt-[10vh] pb-[6vh] md:px-12">
+    <section aria-labelledby="durbin-learn" className="px-5 pt-[10vh] pb-[6vh] md:px-12">
       <div ref={top} className="text-center">
-        <h3 id="durbin-slowest" className={`mx-auto w-fit ${T.headline} text-[var(--mute)]`}>
+        <h3 id="durbin-learn" className={`mx-auto w-fit ${T.headline} text-[var(--mute)]`}>
           <Fill p={p} at={[0.05, 0.3]}>
-            I was the
+            I had to
           </Fill>
           <br />
           <span className="relative inline-block">
-            <span className={PILL}>slowest</span>
+            <span className={PILL}>learn</span>
             <motion.span aria-hidden style={{ clipPath: pill }} className={`absolute inset-0 bg-[var(--acc)] text-[var(--paper)] ${PILL}`}>
-              slowest
+              learn
             </motion.span>
           </span>{" "}
           <Fill p={p} at={[0.15, 0.4]}>
-            developer
+            the domain
           </Fill>
           <br />
           <Fill p={p} at={[0.25, 0.5]}>
-            on the team
+            before the code
           </Fill>
         </h3>
-        <motion.p style={{ opacity: peace, y: peaceY }} className={`mt-6 ${T.lead} text-[var(--ink)]`}>
-          and I made peace with that
+        <motion.p style={{ opacity: sub, y: subY }} className={`mt-6 ${T.lead} text-[var(--ink)]`}>
+          so I learned it properly
         </motion.p>
       </div>
 
@@ -550,7 +550,7 @@ export function DurbinChapter() {
         </motion.p>
         <PhotoStory />
         <Systems />
-        <Slowest />
+        <LearnFirst />
         <NextLink href="#more">{"There's more"}</NextLink>
       </Sheet>
     </MotionConfig>

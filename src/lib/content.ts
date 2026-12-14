@@ -4,7 +4,7 @@ export const profile = {
   name: "Sunnatillo Ruzmetov",
   role: "full-stack software engineer",
   location: "Uzbekistan",
-  email: "ytraderoearning@gmail.com",
+  email: "ruzmetovsunnatillo1@gmail.com",
   cv: "/Sunnatillo-Ruzmetov-CV.pdf",
   socials: [
     { label: "GitHub", href: "https://github.com/SunnatilloDev" },
@@ -39,11 +39,11 @@ export const projects: Project[] = [
     summary:
       "An AI examiner for IELTS writing: band scores, detailed feedback and a personal study plan. Built solo, with a workspace for teaching centres, mock exams, a Telegram bot and Click payments.",
     unit: "500+ users",
-    stack: ["Next.js", "PostgreSQL", "Prisma", "LLMs via OpenRouter", "Click"],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "LLMs via OpenRouter", "Click"],
     href: "https://writify.uz",
     stats: [["400+", "essays submitted"], ["<1 min", "from essay to feedback"], ["481", "commits"]],
     team: "Solo",
-    when: "Feb 2026 to now",
+    when: "Jul 2025 to now",
     caseStudy: [
       {
         label: "The problem",
@@ -123,11 +123,11 @@ export const projects: Project[] = [
       },
       {
         label: "The hard part",
-        body: "The hard part wasn't the code, it was the domain. I'd never built HR software and didn't know how attendance, payroll and employee management actually work. So before I could build it, I had to learn it: how a school really runs its people and its money. I picked it up and shipped it piece by piece. Through that stretch I was the slowest developer on the team, and I made peace with that, because the module that came out the other side was the one that stood out.",
+        body: "The hard part wasn't the code, it was the domain. I'd never built HR software and didn't know how attendance, payroll and employee management actually work. So before I could build it, I had to learn it: how a school really runs its people and its money. I picked it up and shipped it piece by piece, and the module that came out the other side was the one that stood out.",
       },
       {
         label: "What it taught me",
-        body: "Durbin taught me more than code. It taught me to walk into a domain I don't understand, learn it properly, and ship something people depend on daily, even when I'm not the fastest one in the room.",
+        body: "Durbin taught me more than code. It taught me to walk into a domain I don't understand, learn it properly, and ship something people depend on daily, even when the domain is new to me.",
       },
     ],
   },

@@ -138,7 +138,7 @@ function Reel({ posters, m }: { posters: string[]; m: MotionValue<number> }) {
                   key={j}
                   src={u}
                   alt=""
-                  className="h-full min-w-0 flex-1 rounded-[0.04em] object-cover"
+                  className="h-full min-w-0 flex-1 rounded-[0.04em] object-cover object-top"
                 />
               )
             );
@@ -248,7 +248,16 @@ function Tagline() {
       vx = 0,
       raf = 0,
       last = performance.now();
-    const start = last + 2700; // put on just after the tagline rises
+    // hung as soon as "AI agents" is most of the way up: follows the line's own rise animation,
+    // so it is early with no loader and still in step when the loader holds the hero back
+    let start = Infinity;
+    const line = tags[0]?.closest<HTMLElement>(".rise");
+    const risen = () => {
+      const r = line?.getAnimations().find((x) => (x as CSSAnimation).animationName === "rise");
+      if (!r || r.playState === "finished") return true;
+      const t = r.effect?.getComputedTiming();
+      return Number(r.currentTime ?? 0) >= Number(t?.delay ?? 0) + 450;
+    };
     const move = (e: PointerEvent) => {
       if (px >= 0) vx = e.clientX - px;
       px = e.clientX;
@@ -262,6 +271,7 @@ function Tagline() {
     const tick = (now: number) => {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
+      if (start === Infinity && risen()) start = now;
       // the breeze stops 5 s after they're hung (nothing moves on its own for longer), then they settle
       const wind = now < start + 5000 ? 1 : 0;
       let moving = wind > 0;
@@ -347,92 +357,35 @@ function Tagline() {
   )));
 }
 
-// The still shows first (it is the loop's first frame), the video takes over when it can play.
-// It starts loading once the page itself has loaded, so it never competes with the first paint.
-// Reduced motion or data saver: the still stays. Off screen: paused. The visitor can pause it
-// for good (WCAG 2.2.2): the button sits in the hero's bottom row.
-function useHeroLoop() {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<"off" | "on" | "paused">("off");
-  const held = useRef(false);
-  useEffect(() => {
-    const v = ref.current!;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || saveData) return;
-    let io: IntersectionObserver | undefined;
-    const start = () => {
-      v.preload = "auto";
-      v.load();
-      setState("on");
-      io = new IntersectionObserver(([e]) => (e.isIntersecting && !held.current ? v.play().catch(() => {}) : v.pause()));
-      io.observe(v);
-    };
-    if (document.readyState === "complete") start();
-    else addEventListener("load", start, { once: true });
-    return () => {
-      removeEventListener("load", start);
-      io?.disconnect();
-    };
-  }, []);
-  const toggle = () => {
-    const v = ref.current!;
-    held.current = !held.current;
-    if (held.current) v.pause();
-    else v.play().catch(() => {});
-    setState(held.current ? "paused" : "on");
-  };
-  return { ref, state, toggle };
-}
-
-function HeroLoop({ v }: { v: ReturnType<typeof useHeroLoop> }) {
+// One real-looking still of me at the desk (it replaced an AI video loop whose face drifted).
+// The LCP element: eager, high priority. Phones crop a tall strip, so `sizes` asks for the big file there.
+function HeroStill() {
   return (
-    <video
-      ref={v.ref}
-      aria-hidden
-      muted
-      loop
-      playsInline
-      preload="none"
-      poster="/me/hero/poster.webp?v=5"
-      className="absolute inset-0 size-full object-cover object-[39%_35%] md:object-[center_35%]" /* phones: face right of the tagline */
-    >
-      <source src="/me/hero/loop-1440.webm?v=5" type="video/webm" />
-      <source src="/me/hero/loop-1440.mp4?v=5" type="video/mp4" />
-    </video>
-  );
-}
-
-// Pause / play for the hero loop, a quiet glass circle like the header's pill.
-function LoopToggle({ v, className = "" }: { v: ReturnType<typeof useHeroLoop>; className?: string }) {
-  if (v.state === "off") return null;
-  const paused = v.state === "paused";
-  return (
-    <button
-      type="button"
-      onClick={v.toggle}
-      aria-pressed={paused}
-      aria-label="Pause the background video"
-      className={`${className} grid size-7 shrink-0 place-items-center rounded-full bg-[rgb(23_19_17/.34)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.22)] backdrop-blur-md transition-opacity hover:opacity-100 after:absolute after:-inset-2 after:content-[''] md:size-8 md:opacity-80`}
-    >
-      <svg aria-hidden viewBox="0 0 16 16" className="size-3 fill-current">
-        {paused ? <path d="M4.5 2.8v10.4L13 8z" /> : <path d="M4 3h2.6v10H4zM9.4 3H12v10H9.4z" />}
-      </svg>
-    </button>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      data-hero
+      src="/me/hero/still-1920.webp"
+      srcSet="/me/hero/still-1920.webp 1920w, /me/hero/still-2880.webp 2880w"
+      sizes="(max-width: 767px) 330vw, 100vw"
+      alt=""
+      fetchPriority="high"
+      decoding="async"
+      className="absolute inset-0 size-full object-cover object-[50%_35%] md:object-[center_35%]" /* phones: face centred */
+    />
   );
 }
 
 export function Hero({ posters }: { posters: string[] }) {
   const ref = useRef<HTMLElement>(null);
-  const loop = useHeroLoop();
   const reduce = useReduce();
   const p = useP(ref, ["start start", "end start"]);
   const y = useTransform(p, [0, 1], ["0%", "22%"]);
   const scale = useTransform(p, [0, 1], [1.06, 1.16]);
   const nameY = useTransform(p, [0, 1], ["0%", "-60%"]);
   const m = useMouseX();
-  const left = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [62, 125])}`;
-  const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [125, 62])}`;
-  const tagL = useTransform(m, [0, 1], [18, -18]);
+  // ponytail: width range kept narrow so both words always read as one face
+  const left = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [88, 108])}`;
+  const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [108, 88])}`;
   const tagR = useTransform(m, [0, 1], [-18, 18]);
 
   return (
@@ -442,14 +395,14 @@ export function Hero({ posters }: { posters: string[] }) {
       data-dark
       className="relative h-[100svh] min-h-[600px] overflow-hidden bg-[var(--night)] text-[var(--acc)]"
     >
-      {/* the photo, alive: an 8 second loop of me at the desk, graded like film */}
+      {/* the photo: me at the desk on an ordinary evening, graded like film */}
       <motion.div
         style={reduce ? { y: 0, scale: 1.06 } : { y, scale }}
         className="absolute inset-0 [filter:contrast(1.08)_saturate(.9)]"
       >
-        <HeroLoop v={loop} />
+        <HeroStill />
       </motion.div>
-      {/* a light film grain over the loop */}
+      {/* a light film grain over the photo */}
       <div
         aria-hidden
         className="absolute inset-0 opacity-30 mix-blend-overlay"
@@ -457,7 +410,7 @@ export function Hero({ posters }: { posters: string[] }) {
       />
       {/* the grade: warmth that keeps the blacks, a lamp-coloured vignette and a fade into the night  */}
       {/* the saffron warmth stays on the room and fades out over the face, so skin keeps its own colour */}
-      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light [mask-image:radial-gradient(20%_26%_at_45%_30%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_20%_at_56%_34%,transparent_35%,black_100%)]" />
+      <div className="absolute inset-0 bg-[var(--acc)] opacity-40 mix-blend-soft-light [mask-image:radial-gradient(18%_24%_at_49%_33%,transparent_35%,black_100%)] max-md:[mask-image:radial-gradient(48%_18%_at_50%_33%,transparent_35%,black_100%)]" />
       {/* soft shade along the top, so the header reads over the bright wall */}
       <div className="absolute inset-x-0 top-0 h-[26%] bg-[linear-gradient(rgb(28_14_4/.72),transparent)]" />
       {/* and a little more over the bright wall in the top right corner, where the contact links sit */}
@@ -465,21 +418,11 @@ export function Hero({ posters }: { posters: string[] }) {
       <div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_55%_38%,transparent_45%,color-mix(in_srgb,var(--acc2)_35%,var(--night))_100%)] opacity-80 mix-blend-multiply" />
       <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,color-mix(in_srgb,var(--night)_70%,transparent))]" />
 
-      {/* the tagline is split across the room and leans away from the mouse, opposite to each other */}
-      <motion.p
-        style={{ x: tagL }}
-        className="absolute top-[21%] left-5 text-[clamp(1.6rem,3vw,3rem)] leading-[1] font-medium tracking-[-0.03em] [text-shadow:0_1px_16px_rgb(28_14_4/.6)] md:left-12 md:[text-shadow:0_2px_28px_rgb(0_0_0/.35)]"
-      >
-        <span className="rise block" style={{ animationDelay: "2s" }}>
-          Full-stack
-        </span>
-        <span className="rise block" style={{ animationDelay: "2.1s" }}>
-          engineer
-        </span>
-      </motion.p>
+      {/* three sizes only: the name, this tagline (about half the name), and one small label size.
+          The role lives once, in the bottom row. The tagline leans away from the mouse. */}
       <motion.p
         style={{ x: tagR, fontFamily: MOMO }}
-        className="absolute top-[55%] right-5 text-right text-[2.3rem] leading-[0.92] font-normal tracking-[-0.015em] text-[color-mix(in_srgb,var(--night)_82%,var(--acc2))] md:top-[19%] md:right-12 md:text-[6.4vw]"
+        className="absolute top-[60%] right-5 text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[color-mix(in_srgb,var(--night)_82%,var(--acc2))] md:top-[19%] md:right-12 md:text-[5vw]"
       >
         <Tagline />
       </motion.p>
@@ -507,16 +450,11 @@ export function Hero({ posters }: { posters: string[] }) {
             <Letters text="Ruzmetov" delay={1.6} />
           </motion.span>
         </h1>
-        {/* phones: no room in the bottom row, so it sits in the space right of "Ruzmetov" */}
-        <LoopToggle v={loop} className="absolute right-0 bottom-[calc(24px+6.45vw)] md:hidden" />
         <p
-          className="rise mt-4 flex items-center justify-between text-[clamp(.95rem,1.5vw,1.5rem)] font-medium tracking-[-0.01em]"
+          className="rise mt-4 flex items-center justify-between text-[14px] font-medium tracking-[-0.005em] md:text-[15px]"
           style={{ animationDelay: "2.5s" }}
         >
-          <span className="flex items-center gap-3">
-            <span className="opacity-70">{profile.location}, 2026</span>
-            <LoopToggle v={loop} className="relative max-md:hidden" />
-          </span>
+          <span className="opacity-70">{profile.location}, 2026</span>
           <span>Full-stack Software Engineer</span>
         </p>
       </motion.div>

@@ -68,6 +68,26 @@ const LINKS = [
   ...profile.socials.filter((s) => s.label !== "Phone").map((s) => ({ ...s, ext: true })),
 ];
 
+// phones show the links as marks only; md and up add the word
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+function Mark({ label }: { label: string }) {
+  const c = "size-5 shrink-0 md:hidden";
+  if (label === "GitHub") return <Brand name="github" className="size-5 md:size-[1.1em]" />;
+  if (label === "Email")
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden className={c} {...stroke}>
+        <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+        <path d="m4 7.5 8 6 8-6" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={c} {...stroke}>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </svg>
+  );
+}
+
 export function Header() {
   const reduce = useReduce();
   const [dark, setDark] = useState(true);
@@ -145,7 +165,7 @@ export function Header() {
   // one 36px pill on every width; on phones an invisible ::after stretches the tap target to 44px.
   // equal widths so the S tile lands dead centre.
   const tap = "relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
-  const item = `${tap} isolate flex h-9 min-w-[66px] items-center justify-center rounded-full px-3.5 transition-colors duration-300`;
+  const item = `${tap} isolate flex h-9 min-w-[66px] items-center justify-center rounded-full px-3.5 transition-colors duration-300 max-sm:min-w-0 max-sm:px-3`;
 
   return (
     <>
@@ -168,7 +188,7 @@ export function Header() {
           onPointerLeave={() => (s.current.hover = false)}
           onFocus={() => setHidden(false)}
           // 1fr auto 1fr: the pill sits dead centre, and a long side pushes it instead of overlapping
-          className={`relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 text-[13px] font-medium transition-colors duration-500 md:h-[76px] md:px-12 ${
+          className={`relative grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-3 sm:px-5 text-[13px] font-medium transition-colors duration-500 md:h-[76px] md:px-12 ${
             dark ? "text-[var(--acc)] [--ring:var(--acc)]" : "text-[var(--ink)] [--ring:var(--ink)]"
           }`}
         >
@@ -196,7 +216,8 @@ export function Header() {
           >
             {(["about", "top", "work"] as const).map((id) =>
               id === "top" ? (
-                <a key={id} href="#top" aria-label="Back to top" className={`${tap} group grid size-9 place-items-center rounded-[11px]`}>
+                // ponytail: under sm the S tile goes so Email, GitHub and Résumé fit at 360; the name beside it is also back to top
+                <a key={id} href="#top" aria-label="Back to top" className={`${tap} group grid size-9 place-items-center rounded-[11px] max-sm:hidden`}>
                   <span
                     aria-hidden
                     style={HAND}
@@ -215,7 +236,7 @@ export function Header() {
             )}
           </nav>
 
-          <div className={`pointer-events-auto flex items-center justify-self-end md:gap-6 ${shade}`}>
+          <div className={`pointer-events-auto flex items-center justify-self-end max-md:-mr-2 md:gap-6 ${shade}`}>
             <div className="relative hidden xl:block" onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
               <button
                 type="button"
@@ -264,16 +285,19 @@ export function Header() {
               </motion.div>
             </div>
             <i aria-hidden className="hidden h-3.5 w-px bg-current opacity-25 xl:block" />
-            {/* phone: Email only, the rest live in the contact section and footer */}
+            {/* phones: three 44px marks side by side, no gap, so the tap targets touch but never overlap */}
             {LINKS.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
-                {...("ext" in l && { ...NEW_TAB, "aria-label": `${l.label}, opens in a new tab` })}
-                className={`-mx-2 h-11 min-w-11 items-center justify-center gap-1.5 rounded-[8px] px-2 md:flex md:h-9 ${l.label === "Email" ? "flex" : "hidden"}`}
+                aria-label={"ext" in l ? `${l.label}, opens in a new tab` : l.label}
+                {...("ext" in l && NEW_TAB)}
+                className="flex size-11 items-center justify-center gap-1.5 rounded-[8px] md:-mx-2 md:h-9 md:w-auto md:px-2"
               >
-                {l.label === "GitHub" && <Brand name="github" className="size-[1.1em]" />}
-                <Roll>{l.label}</Roll>
+                <Mark label={l.label} />
+                <span className="hidden md:contents">
+                  <Roll>{l.label}</Roll>
+                </span>
               </a>
             ))}
           </div>

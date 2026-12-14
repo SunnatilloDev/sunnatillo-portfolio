@@ -182,10 +182,13 @@ export const mins = (n: number) => `${n} ${n === 1 ? "minute" : "minutes"}`;
 
 // ponytail: a sticky control in an absolute track (no layout) from about half a screen into the story to just above the
 // NextLink rule (its 20vh padding plus the link's line). It rides the viewport bottom and parks above the way onward. It names both modes with the
-// time left in each, so the facts are one tap away at any point. Once per device, on a first visit, a note offers the
+// time left in each, so the facts are one tap away at any point. Once per device, on a first visit, the pill widens to offer the
 // facts half way into Writify (or as you enter a later chapter if you skipped ahead). A fast scroll that carries the note
-// out of its chapter before it was seen hands it to the chapter you stop in. In facts mode it hides with the story:
+// out of its chapter before it was seen hands it to the chapter you stop in. It folds back after 6s or a short scroll. In facts mode it hides with the story:
 // the facts sheets are short and carry their own way back.
+// ponytail: under xl a floating pill rides over full-width text, so on phones and tablets it parks in the sheet's empty top band
+// (above the folder tab, inside the Opener's 12vh padding) and never offers. A floating phone version needs a text-free lane.
+const FLOATS = "(min-width: 1280px)";
 function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLElement | null> }) {
   const mode = useRead();
   const i = meta.n - 1;
@@ -193,8 +196,8 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
   const [left, setLeft] = useState(() => storyLeft(i, 0));
   const [nudge, setNudge] = useState(false);
   const at = useRef({ y: 0, seen: false });
-  const box = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLDivElement>(null);
+  const x = useRef<HTMLButtonElement>(null);
   const remember = () => {
     at.current.seen = true;
     try {
@@ -202,7 +205,8 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
     } catch {}
   };
   const close = () => {
-    if (box.current?.contains(document.activeElement)) pill.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
+    // the x goes away: focus lands on Story, which is back after this render
+    if (document.activeElement === x.current) setTimeout(() => pill.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus());
     setNudge(false);
   };
   useMotionValueEvent(p, "change", (v) => {
@@ -213,8 +217,11 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
       if (v <= 0 || room < 0) {
         if (!at.current.seen) asked = false; // unseen: the next chapter offers it
         close();
-      } else if (at.current.seen && Math.abs(scrollY - at.current.y) > innerHeight * 2) close(); // read on two more screens
-    } else if (v > (i ? 0 : 0.5) && room > innerHeight * 0.4 && storyLeft(i, v) > READ_MIN.facts && !asked && document.documentElement.dataset.read !== "facts" && !askedYet()) {
+      } else if (Math.abs(scrollY - at.current.y) > innerHeight * 0.6) {
+        remember(); // read on: the offer folds away
+        close();
+      }
+    } else if (v > (i ? 0 : 0.5) && room > innerHeight * 0.4 && storyLeft(i, v) > READ_MIN.facts && !asked && document.documentElement.dataset.read !== "facts" && !askedYet() && matchMedia(FLOATS).matches) {
       asked = true;
       at.current = { y: scrollY, seen: false };
       setNudge(true);
@@ -222,7 +229,7 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
   });
   useEffect(() => {
     if (!nudge) return;
-    const t = setTimeout(remember, 4000); // on screen 4s: seen, never shown again
+    const t = setTimeout(() => (remember(), close()), 6000); // a short offer, then the pill folds back
     const esc = (e: KeyboardEvent) => e.key === "Escape" && (remember(), close());
     addEventListener("keydown", esc);
     return () => {
@@ -231,81 +238,80 @@ function ReadSwitch({ meta, sheet }: { meta: ChapterMeta; sheet: RefObject<HTMLE
     };
   }, [nudge]);
   const open = nudge && mode === "story";
+  const btn = (m: Read) => {
+    const on = m === mode;
+    const n = m === "story" ? left : READ_MIN.facts;
+    return (
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={`${m === "story" ? "The whole story" : "Just the facts"}, about ${mins(n)} left`}
+        onClick={() => {
+          if (open) remember();
+          if (!on) setRead(m, meta.id);
+        }}
+        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 transition-[background-color,box-shadow] duration-300 focus-visible:outline-[var(--acc)]! ${
+          on ? "bg-[var(--acc)] text-[var(--night)] shadow-[inset_0_-1px_0_rgb(232_148_28/.5)]" : "hover:bg-white/10"
+        } ${open && m === "facts" ? "shadow-[inset_0_0_0_1.5px_var(--acc)]" : ""}`}
+      >
+        {m === "story" ? "Story" : "Facts"}
+        <span className="font-medium tabular-nums opacity-70">{n} min</span>
+      </button>
+    );
+  };
+  // the offer lives inside the pill: it widens in place (never taller), so no card ever sits over the reading text
+  const grow = { initial: { width: 0, opacity: 0 }, animate: { width: "auto", opacity: 1 }, exit: { width: 0, opacity: 0 }, transition: { duration: 0.4, ease: EASE } };
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[max(68px,55svh)] bottom-[calc(20vh+clamp(2.4rem,4.5vw,4.5rem)+1rem)] z-20 flex flex-col justify-end">
-      <div className="sticky bottom-[max(16px,env(safe-area-inset-bottom))] flex flex-col items-end px-5 md:bottom-6 md:px-12">
-        {/* polite: the note is read out when it appears, focus stays where it is */}
-        <div ref={box} aria-live="polite">
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: 0.4, ease: EASE }}
-                className="pointer-events-auto relative mb-3.5 w-[min(296px,calc(100vw-40px))] -rotate-1 max-sm:flex max-sm:w-[calc(100vw-40px)] max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:pt-3 rounded-[6px] bg-[var(--sheet)] px-4 pt-4 pb-3.5 text-[var(--ink)] shadow-[0_18px_30px_-18px_rgb(40_20_0/.5),0_0_0_1px_rgb(46_42_39/.06)]"
-              >
-                <i aria-hidden className="absolute -top-1.5 left-1/2 h-3 w-[46px] -translate-x-1/2 rotate-3 bg-[var(--acc)]/85 shadow-[0_1px_2px_rgb(40_20_0/.15)]" />
-                <p style={{ ...HAND, color: "var(--amber)" }} className="text-[26px] leading-none font-bold">
-                  short on time?
-                </p>
-                {/* phones: the pill below already shows both times, so the note is just the offer */}
-                <p className="mt-1.5 text-[14px] leading-snug font-medium text-pretty text-[var(--ink)]/75 max-sm:hidden">
-                  About {left} min of story left, or {READ_MIN.facts} min of facts.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-sm:mt-0">
-                  <button
-                    type="button"
-                    onClick={() => (remember(), setRead("facts", meta.id))}
-                    className="h-10 rounded-full bg-[var(--night)] px-4 text-[13px] font-semibold text-[var(--acc)] focus-visible:outline-[var(--ink)]!"
-                  >
-                    Just the facts
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      remember();
-                      setRead("story");
-                      close();
-                    }}
-                    className="min-h-10 text-[13px] font-semibold underline focus-visible:outline-[var(--ink)]! decoration-[var(--acc)] decoration-2 underline-offset-4"
-                  >
-                    Keep the story
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+    <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex flex-col xl:top-[max(68px,55svh)] xl:bottom-[calc(20vh+clamp(2.4rem,4.5vw,4.5rem)+1rem)] xl:justify-end">
+      <div className="flex flex-col items-end px-5 md:px-12 xl:sticky xl:bottom-6">
+        {/* polite: the offer is read out when it appears, focus stays where it is */}
+        <p aria-live="polite" className="sr-only">
+          {open && `Short on time? About ${mins(left)} of story left, or ${mins(READ_MIN.facts)} of facts.`}
+        </p>
         <div
           ref={pill}
           role="group"
           aria-label={`How to read ${meta.name}`}
-          className="pointer-events-auto flex h-11 items-center rounded-full bg-[var(--night)] p-1 pl-1.5 text-[13px] font-semibold text-[var(--acc)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.22),0_12px_24px_-12px_rgb(0_0_0/.55)] in-data-dark:bg-[#241d19] in-data-dark:shadow-[inset_0_0_0_1px_rgb(255_200_97/.45),0_12px_24px_-12px_rgb(0_0_0/.55)]"
+          className="pointer-events-auto flex h-11 max-w-full items-center overflow-hidden rounded-full bg-[var(--night)] p-1 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-[var(--acc)] shadow-[inset_0_0_0_1px_rgb(255_200_97/.22),0_12px_24px_-12px_rgb(0_0_0/.55)] in-data-dark:bg-[#241d19] in-data-dark:shadow-[inset_0_0_0_1px_rgb(255_200_97/.45),0_12px_24px_-12px_rgb(0_0_0/.55)]"
         >
-          <ProjectIcon id={meta.id} className="size-7 max-sm:hidden" />
-          <span aria-hidden className="px-2.5 text-[11px] tracking-[0.06em] text-[var(--acc)]/65 uppercase max-[359px]:hidden">
-            Read
-          </span>
-          {(["story", "facts"] as const).map((m) => {
-            const on = m === mode;
-            const n = m === "story" ? left : READ_MIN.facts;
-            return (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={on}
-                aria-label={`${m === "story" ? "The whole story" : "Just the facts"}, about ${mins(n)} left`}
-                onClick={() => !on && setRead(m, meta.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 transition-colors duration-300 focus-visible:outline-[var(--acc)]! ${
-                  on ? "bg-[var(--acc)] text-[var(--night)] shadow-[inset_0_-1px_0_rgb(232_148_28/.5)]" : "hover:bg-white/10"
-                }`}
-              >
-                {m === "story" ? "Story" : "Facts"}
-                <span className="font-medium tabular-nums opacity-70">{n} min</span>
-              </button>
-            );
-          })}
+          <ProjectIcon id={meta.id} className="size-7 shrink-0 max-sm:hidden" />
+          <AnimatePresence initial={false} mode="popLayout">
+            {open ? (
+              <motion.span key="ask" aria-hidden {...grow} style={HAND} className="overflow-hidden px-2 text-[19px] leading-none font-bold">
+                short on time?
+              </motion.span>
+            ) : (
+              <motion.span key="read" aria-hidden {...grow} className="overflow-hidden px-2.5 text-[11px] tracking-[0.06em] text-[var(--acc)]/65 uppercase max-[359px]:hidden">
+                Read
+              </motion.span>
+            )}
+          </AnimatePresence>
+          {/* while it offers, Story steps aside (the x keeps the story), so the open pill is no wider than the closed one */}
+          <AnimatePresence initial={false}>
+            {!open && (
+              <motion.span key="story" {...grow} className="flex shrink-0 overflow-hidden">
+                {btn("story")}
+              </motion.span>
+            )}
+          </AnimatePresence>
+          {btn("facts")}
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.span key="x" {...grow} className="flex shrink-0 justify-end overflow-hidden">
+                <button
+                  ref={x}
+                  type="button"
+                  aria-label="Keep the story, hide this offer"
+                  onClick={() => (remember(), close())}
+                  className="grid size-9 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-[var(--acc)]!"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

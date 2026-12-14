@@ -21,19 +21,20 @@ const CSS = `
 @keyframes up{to{transform:none}}
 /* the loader: the hero's own night, the S tile and a hello in the hand. It leaves like a lamp coming on:
    the light opens from where I sit in the hero out to the glowing frame (same glow as the page's).
-   html[data-ld] (layout.tsx) is the one signal: on/again = loading, out = leaving; the hero's
-   .rise/.up and the header wait for it. Backstops: no script = no loader, a stuck script = gone at 3 s. */
+   html[data-ld] (layout.tsx) is the one signal: on = loading, out = leaving; the hero's .rise/.up and
+   the header wait for it. Phones and repeat visits get no loader. Backstops: no script = no loader,
+   a stuck script = gone at 1.6 s. */
 @property --ld-r{syntax:'<percentage>';inherits:false;initial-value:-30%}
 .ld{--at:45% 32%;box-shadow:inset 0 2px 30px var(--glowA),inset 0 2px 130px 8px var(--glowB);
   -webkit-mask:radial-gradient(circle at var(--at),transparent var(--ld-r),#000 calc(var(--ld-r) + 30%));
-  mask:radial-gradient(circle at var(--at),transparent var(--ld-r),#000 calc(var(--ld-r) + 30%));animation:ldGone 0s 3s forwards}
+  mask:radial-gradient(circle at var(--at),transparent var(--ld-r),#000 calc(var(--ld-r) + 30%));animation:ldGone 0s 1.6s forwards}
 @media (max-width:767px){.ld{--at:56% 34%}}
-.ld-in{animation:ldIn .5s cubic-bezier(.2,.75,.2,1) both}
-.ld-hi{clip-path:inset(0 100% 0 0);animation:ldWrite .6s .15s cubic-bezier(.45,.05,.4,1) forwards}
-html[data-ld=again] .ld-in,html:is([data-ld=again],[data-ld=out]) .ld-hi{animation:none;clip-path:none}
-html[data-ld=out] .ld{pointer-events:none;animation:ldOpen 1.1s cubic-bezier(.5,0,.3,1) forwards}
-html[data-ld=out] .ld-in{animation:ldAway .45s cubic-bezier(.5,0,.75,0) forwards}
-html:is([data-ld=on],[data-ld=again]) :is(.rise,.up>span,.hdr-drop){animation-play-state:paused}
+.ld-in{animation:ldIn .35s cubic-bezier(.2,.75,.2,1) both}
+.ld-hi{clip-path:inset(0 100% 0 0);animation:ldWrite .4s .05s cubic-bezier(.45,.05,.4,1) forwards}
+html[data-ld=out] .ld-hi{animation:none;clip-path:none}
+html[data-ld=out] .ld{pointer-events:none;animation:ldOpen .5s cubic-bezier(.5,0,.3,1) forwards}
+html[data-ld=out] .ld-in{animation:ldAway .3s cubic-bezier(.5,0,.75,0) forwards}
+html[data-ld=on] :is(.rise,.up>span,.hdr-drop){animation-play-state:paused}
 html:not([data-ld]) .ld{display:none}
 html:not([data-ld]) :is(.rise,.up>span,.hdr-drop){animation-delay:0s!important}
 @keyframes ldIn{from{opacity:0;transform:scale(.92)}}
@@ -47,7 +48,7 @@ a:hover .roll>span,.roll:hover>span{transform:translateY(-1.2em)}
 
 .cur{transition:width .3s,height .3s,opacity .3s}
 .cur[data-big="1"]{width:56px;height:56px;opacity:.45}
-/* the header drops out of the glow as the loader opens (1.55 s = 0.2 s after the signal, see .ld).
+/* the header drops out of the glow as the loader opens (1.55 s = 0.1 s after the signal: out jumps the entrances to 1.45 s, see layout.tsx).
    Transform only: a held opacity animation turns the header into a backdrop root and its blur stops reaching the page */
 .hdr-drop{animation:hdrDrop .9s 1.55s cubic-bezier(.2,.75,.2,1) both}
 @keyframes hdrDrop{from{transform:translateY(-100%)}to{transform:none}}
