@@ -272,3 +272,7 @@ export const selected = {
     },
   },
 };
+
+// The share card (src/app/opengraph-image.png, the hero). Pages that set their own openGraph/twitter lose the
+// root's image, so they give this one. ?v= is for link previews that cache by address: bump it with the image.
+export const shareImage = { url: "/opengraph-image.png?v=2", width: 1200, height: 630, alt: "Sunnatillo Ruzmetov at a laptop in a warm room at night, under the words Full-stack engineer and Building with AI agents" };

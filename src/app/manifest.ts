@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Sunnatillo Ruzmetov",
     short_name: "Sunnatillo",
-    description: "Full-stack engineer in Urganch, Uzbekistan.",
+    description: "Full-stack engineer in Urganch, Uzbekistan, building with AI agents.",
     start_url: "/",
     display: "browser",
     background_color: "#171311",

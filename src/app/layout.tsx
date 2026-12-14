@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Caveat, DM_Sans, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import { profile } from "@/lib/content";
+import { profile, toolkit } from "@/lib/content";
 
 // Archivo variable: the hero name drives its width axis (up to 125).
 const archivo = Archivo({
@@ -30,7 +30,7 @@ const plexSans = IBM_Plex_Sans({
 const SITE = "https://www.srdev.uz";
 const TITLE = `${profile.name} · Full-stack Software Engineer`;
 const DESCRIPTION =
-  "Full-stack engineer in Urganch, Uzbekistan. I built Writify and AI Admin solo, HRHub's mobile API, and Durbin's CRM and HR modules. Next.js, NestJS, PostgreSQL.";
+  "Full-stack engineer in Urganch, Uzbekistan, building with AI agents. Writify and AI Admin (solo), HRHub's mobile API, Durbin's CRM and HR. Next.js, NestJS, PostgreSQL.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -40,7 +40,8 @@ export const metadata: Metadata = {
   authors: [{ name: profile.name, url: SITE }],
   creator: profile.name,
   alternates: { canonical: "/" },
-  // icons, apple-icon, opengraph-image and twitter-image come from the files in src/app
+  // icons, apple-icon, opengraph-image and twitter-image come from the files in src/app (the share image is
+  // the hero itself, captured at 1200 by 630 with the header and Hire me hidden)
   openGraph: {
     type: "website",
     url: "/",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // the page opens on the night hero: the browser bar matches it
+  // the browser bar is the site's night, like its icon (lights.ts keeps it; lights off goes a shade darker)
   themeColor: "#171311",
   colorScheme: "light",
 };
@@ -64,11 +65,13 @@ const PERSON = {
   "@type": "Person",
   name: profile.name,
   jobTitle: "Full-stack Software Engineer",
+  description: DESCRIPTION,
   url: SITE,
   image: `${SITE}/opengraph-image.png`,
   sameAs: profile.socials.filter((s) => s.href.startsWith("https://")).map((s) => s.href),
   address: { "@type": "PostalAddress", addressLocality: "Urganch", addressCountry: "UZ" },
   knowsLanguage: ["en", "uz"],
+  knowsAbout: toolkit.map((t) => t.label), // the stack in About
 };
 
 // Momo Trust Display (OFL) for the hero tagline. It is not in this Next's font list, so it comes

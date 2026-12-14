@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { profile, projects } from "@/lib/content";
+import { profile, projects, shareImage } from "@/lib/content";
 import { ProjectPage, type Slug } from "../../v2/work/project-page";
 
 const SLUGS: Slug[] = ["writify", "ai-admin", "hrhub", "durbin"];
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: p.summary,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, siteName: profile.name, locale: "en_US", title, description: p.summary, images: "/opengraph-image.png" },
-    twitter: { card: "summary_large_image", title, description: p.summary, images: "/twitter-image.png" },
+    openGraph: { type: "article", url, siteName: profile.name, locale: "en_US", title, description: p.summary, images: shareImage },
+    twitter: { card: "summary_large_image", title, description: p.summary, images: shareImage },
   };
 }
 
