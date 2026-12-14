@@ -4,7 +4,6 @@ export const profile = {
   name: "Sunnatillo Ruzmetov",
   role: "full-stack software engineer",
   location: "Uzbekistan",
-  coords: "41.31°N · 69.24°E",
   email: "ytraderoearning@gmail.com",
   cv: "/Sunnatillo-Ruzmetov-CV.pdf",
   socials: [
@@ -14,39 +13,20 @@ export const profile = {
   ],
 };
 
-// About — deliberately does NOT repeat the hero's "database to deployed UI" line.
-// Read verbatim by the on-screen OS readme (drawAbout), so editing here updates both.
-export const about = {
-  lead: "Self-taught, from a learning centre in Uzbekistan to platforms used by thousands.",
-  body: "Two-plus years building and scaling live platforms used by thousands, mostly education and marketplaces. One, an AI IELTS feedback tool, I built entirely on my own, front to back. I lean on AI coding agents (Claude Code, Cursor) to move from an idea to running in production, fast.",
-  // The spec-plate on the About section (instrument voice, not the hero's stat tiles).
-  model: "FULL-STACK ENGINEER · UZBEKISTAN",
-  specs: [
-    ["Training", "self-taught, started at a local centre, then learned the backend alone"],
-    ["Experience", "2+ yrs shipping live platforms used by thousands"],
-    ["Range", "education & marketplace · solo to team"],
-    ["Method", "AI-agent-native · Claude Code & Cursor · idea → production"],
-  ] as [string, string][],
-  // One warm human line under the cold spec rows.
-  note: "I like owning the whole thing: the schema, the API, the pixels, and shipping it while it's still an idea worth chasing.",
-};
-
 export type Project = {
   id: string;
   title: string;
   role: string;
   summary: string;
-  // The one Archivo-wide pull line on the active plate — real numbers only.
-  metric: string;
   // Short headline stat for the collapsed row.
   unit: string;
   stack: string[];
-  year: string;
   href?: string;
-  // Browser preview on the MacBook screen. `tint` is the placeholder gradient;
-  // drop a screenshot path in `preview` (e.g. "/projects/writify.png") to use it.
-  tint: [string, string];
-  preview?: string;
+  // `unit` is the row's headline figure ("500+ users": number, then what it counts).
+  // `stats` are the supporting figures in the open view; never repeat `unit` there.
+  stats?: [string, string][];
+  team?: string; // spec sheet: who built it
+  when: string; // spec sheet: dates
   // Optional deep-dive, opened in a reader dialog from the plate.
   caseStudy?: { label: string; body: string }[];
 };
@@ -57,14 +37,13 @@ export const projects: Project[] = [
     title: "Writify",
     role: "Founder & Full-Stack Dev",
     summary:
-      "AI IELTS writing feedback & progress tracking, built solo, front to back. Now scaling to learning centres with an AI agent per student and teacher.",
-    metric: "250 USERS · 300+ ESSAYS · 3 MONTHS, SOLO",
-    unit: "250 users",
-    stack: ["Next.js", "PostgreSQL", "Prisma", "OpenAI"],
-    year: "2026",
+      "An AI examiner for IELTS writing: band scores, detailed feedback and a personal study plan. Built solo, with a workspace for teaching centres, mock exams, a Telegram bot and Click payments.",
+    unit: "500+ users",
+    stack: ["Next.js", "PostgreSQL", "Prisma", "LLMs via OpenRouter", "Click"],
     href: "https://writify.uz",
-    tint: ["#3a4fff", "#8b5cf6"],
-    preview: "/projects/writify.png",
+    stats: [["400+", "essays submitted"], ["<1 min", "from essay to feedback"], ["481", "commits"]],
+    team: "Solo",
+    when: "Feb 2026 to now",
     caseStudy: [
       {
         label: "The problem",
@@ -94,25 +73,49 @@ export const projects: Project[] = [
   },
   {
     id: "P-02",
+    title: "AI Admin",
+    role: "Founder & Full-Stack Dev",
+    summary:
+      "An AI sales assistant that answers a shop's Instagram and Telegram customers around the clock, understands questions typed in dialect, and hands the business a ready lead with a phone number. Built solo.",
+    unit: "4,300+ chats",
+    stack: ["Next.js", "TypeScript", "LLMs", "Instagram API", "Telegram"],
+    href: "https://aiadmin.uz",
+    stats: [["570+", "leads handed to sellers"], ["<1 min", "to answer a customer, usually"], ["150", "commits"]],
+    team: "Solo",
+    when: "Sep 2026 to now",
+  },
+  {
+    id: "P-03",
+    title: "HRHub",
+    role: "Full-stack, mobile API",
+    summary:
+      "An HR platform for attendance, payroll and KPIs. I build the Laravel API behind its new Flutter employee app: OTP login, verified check-ins with GPS zones and rotating QR codes, offline sync, push, a manager mode with approvals, courses, document signing and rewards.",
+    unit: "80+ companies",
+    stack: ["Laravel", "Flutter", "OpenAPI", "Telegram alerts"],
+    href: "https://hrhub.uz",
+    stats: [["2,500+", "employees use it"], ["4", "checks on every check-in"], ["2", "platforms: iOS and Android"]],
+    when: "Oct 2026 to now",
+  },
+  {
+    id: "P-04",
     title: "Durbin",
     role: "Full-Stack Developer",
     summary:
       "All-in-one platform for private schools: CRM, HR, finance and marketing in one system with an LLM layer.",
-    metric: "3,000+ USERS · 6-7 SCHOOLS",
-    unit: "3,000+ users",
+    unit: "2,000+ people",
     stack: ["Next.js", "NestJS", "PostgreSQL", "Prisma", "Redis"],
-    year: "2026",
     href: "https://durbin.uz",
-    tint: ["#0ea5e9", "#22d3ee"],
-    preview: "/projects/durbin.png",
+    stats: [["4", "systems in one: CRM, HR, finance, marketing"], ["2", "modules I owned: CRM and HR"]],
+    team: "10-person team",
+    when: "Jun to Nov 2026",
     caseStudy: [
       {
         label: "The problem",
-        body: "Private schools run on a pile of disconnected tools: one thing for admissions, a spreadsheet for finance, something else for HR and marketing. Durbin pulls all of it into one platform, CRM, HR, finance and marketing together, with an AI layer on top. It runs across six or seven schools, for roughly 3,000 staff and students.",
+        body: "Private schools run on a pile of disconnected tools: one thing for admissions, a spreadsheet for finance, something else for HR and marketing. Durbin pulls all of it into one platform, CRM, HR, finance and marketing together, with an AI layer on top. It runs across dozens of schools, for 2,000+ staff and students.",
       },
       {
         label: "What I owned",
-        body: "I came on as a full-stack developer and took two of the heaviest modules: the CRM (leads management and its statistics) and HR. HR is a system inside the system: attendance, payroll for teachers and staff, and the rest of managing employees. I also shaped a lot of the overall design.",
+        body: "I was a full-stack developer there from June to November 2026 and took two of the heaviest modules: the CRM (leads management and its statistics) and HR. HR is a system inside the system: attendance, payroll for teachers and staff, and the rest of managing employees. I also shaped a lot of the overall design.",
       },
       {
         label: "The migration",
@@ -128,82 +131,144 @@ export const projects: Project[] = [
       },
     ],
   },
+];
+
+// Shipped, live, but not in the four selected projects. Kept for an "and more" line.
+export const otherWork: Project[] = [
   {
-    id: "P-03",
-    title: "Satziyo",
-    role: "Backend Developer",
+    id: "P-05",
+    title: "SAT Ziyo",
+    role: "Backend owner",
     summary:
-      "Backend for a full digital-SAT platform: the anti-cheat system and scoring engine.",
-    metric: "SHIPPED IN 2 MONTHS · 400 STUDENTS",
+      "I owned the backend of a digital SAT practice platform: email OTP and Google sign-in, role-based access, resumable test sessions and server-side scoring.",
     unit: "400 students",
-    stack: ["NestJS", "PostgreSQL", "REST APIs"],
-    year: "2025",
+    stack: ["NestJS", "PostgreSQL", "Prisma", "JWT"],
     href: "https://satziyo.uz",
-    tint: ["#059669", "#34d399"],
-    preview: "/projects/satziyo.png",
+    stats: [["2", "months to ship"], ["92", "backend commits"]],
+    team: "2-person team",
+    when: "Nov to Dec 2025",
   },
   {
-    id: "P-04",
+    id: "P-06",
     title: "JoyTop",
     role: "Frontend Developer",
     summary:
-      "Admin panel for a super-app marketplace spanning housing, goods and local services, with analytics, content management and reporting.",
-    metric: "SUPER-APP MARKETPLACE · ADMIN PANEL",
-    unit: "super-app admin",
-    stack: ["React", "TypeScript", "Chakra UI"],
-    year: "2025",
+      "The admin panel for a marketplace of real estate, goods and local services: listings, users, categories, tariffs and payments, complaints and statistics, in Uzbek and Russian.",
+    unit: "3 markets",
+    stack: ["Next.js 15", "React 19", "TypeScript", "Tailwind", "Zustand"],
     href: "https://joy.com.uz",
-    tint: ["#f43f5e", "#fb923c"],
-    preview: "/projects/joytop.png",
+    stats: [["6", "admin modules"], ["2", "languages: Uzbek, Russian"], ["2", "months to ship"]],
+    when: "Oct to Nov 2025",
   },
 ];
 
-// The stack, grouped by where it runs. `platforms` = how many of the 4 live
-// platforms above actually run on it (honest signal, not a proficiency %). Techs
-// with no platform count carry a `tag` instead of dots — never a faked gauge.
-// NOTE (Sunnatillo): the platform counts are my best inference from the project
-// stacks — adjust any that are off.
+// The stack, grouped by where it runs. `icon` is the simple-icons slug. Which projects use a tech
+// is not stored here: the Stack section reads it from the `stack` lists above, so it can't drift.
+// A tech no listed project uses carries a short `tag` instead (never a count or a gauge).
 export type Tech = {
   icon: string;
   label: string;
   group: "frontend" | "backend" | "tools";
-  platforms?: number; // 0..4 filled dots
-  tag?: string; // shown instead of dots
-  multiplier?: boolean; // Claude — the one accent cap
+  tag?: string;
 };
 
 export const toolkit: Tech[] = [
-  { icon: "typescript", label: "TypeScript", group: "frontend", platforms: 4 },
-  { icon: "react", label: "React", group: "frontend", platforms: 3 },
-  { icon: "nextdotjs", label: "Next.js", group: "frontend", platforms: 4 },
-  { icon: "tailwindcss", label: "Tailwind", group: "frontend", platforms: 3 },
-  { icon: "nodedotjs", label: "Node.js", group: "backend", platforms: 3 },
-  { icon: "nestjs", label: "NestJS", group: "backend", platforms: 2 },
-  { icon: "postgresql", label: "PostgreSQL", group: "backend", platforms: 3 },
+  { icon: "typescript", label: "TypeScript", group: "frontend" },
+  { icon: "react", label: "React", group: "frontend" },
+  { icon: "nextdotjs", label: "Next.js", group: "frontend" },
+  { icon: "tailwindcss", label: "Tailwind", group: "frontend" },
+  { icon: "nodedotjs", label: "Node.js", group: "backend", tag: "the runtime under NestJS" },
+  { icon: "nestjs", label: "NestJS", group: "backend" },
+  { icon: "laravel", label: "Laravel", group: "backend" },
+  { icon: "postgresql", label: "PostgreSQL", group: "backend" },
   { icon: "mongodb", label: "MongoDB", group: "backend", tag: "document stores" },
-  { icon: "prisma", label: "Prisma", group: "backend", platforms: 3 },
-  { icon: "threedotjs", label: "Three.js", group: "tools", tag: "the layer under this scene" },
+  { icon: "prisma", label: "Prisma", group: "backend" },
+  { icon: "threedotjs", label: "Three.js", group: "tools", tag: "an earlier version of this site" },
   { icon: "leaflet", label: "Leaflet", group: "tools", tag: "maps that ship" },
-  { icon: "claude", label: "Claude", group: "tools", multiplier: true, tag: "idea → production" },
+  { icon: "claude", label: "Claude", group: "tools", tag: "idea → production" },
 ];
 
-export const skillGroups = [
-  { key: "frontend", label: "Frontend" },
-  { key: "backend", label: "Backend" },
-  { key: "tools", label: "Tools" },
-] as const;
-
-export const marquee = toolkit.map((t) => t.label);
-
-export const stats = [
-  { n: "2+", l: "years shipping" },
-  { n: "4", l: "live platforms" },
-  { n: "3.5k+", l: "people served" },
+// From github.com/SunnatilloDev (gh api, Dec 2026). Most work is in private client repos.
+export const github = [
+  { n: "1,400+", l: "contributions this year" },
+  { n: "94", l: "repositories" },
+  { n: "Since 2023", l: "on GitHub" },
 ];
 
-export const nav = [
-  { label: "Work", href: "#work" },
-  { label: "Skills", href: "#toolkit" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
-];
+// ── Selected work: the four chapters. Real data only; `null` = pending, renders nothing. ──
+// Writify and AI Admin figures: read-only from production, 13 Dec 2026.
+export const selected = {
+  writify: {
+    href: "https://writify.uz",
+    tally: [
+      ["558", "students"],
+      ["408", "essays handed in"],
+      ["42 s", "median, essay to feedback"],
+      ["2", "teaching centres"],
+    ] as [string, string][],
+    regions: 13, // students in 13 of Uzbekistan's 14 regions
+    avgBand: "6.4",
+    commits: 481,
+    // Testimonials: verbatim from the in-app feedback form, typos kept. No names (no consent).
+    // Attribution is real and anonymous, from production (13 Dec 2026). The "so awesome maaan"
+    // message is left out: it came from an admin account, not a student.
+    testimonials: [
+      { text: "you worked hard on it and its fire", who: "Writify student", detail: "Band 8.0 on their first essay", when: "Jan 2026" },
+      { text: "can you change the 6.8  to 7", who: "One of the first students", detail: "On Writify since July 2025", when: "Mar 2026", joke: "Nice try." },
+    ] as { text: string; who: string; detail: string; when: string; joke?: string }[],
+    founderNote: null as string | null,
+  },
+  aiadmin: {
+    href: "https://aiadmin.uz",
+    since: "1 October 2026",
+    totals: [
+      [4772, "conversations"],
+      [31458, "messages"],
+      [577, "leads"],
+    ] as [number, string][],
+    channels: [
+      ["Instagram", 4601],
+      ["Telegram", 171],
+    ] as [string, number][],
+    // Paying businesses. Handles shown with Sunnatillo's permission.
+    clients: [
+      { name: "Turk tili", handle: "turkcha_sumbul", extra: "and a Telegram bot", what: "Turkish lessons with Sumbul hoca", chats: 3481, detail: "552 leads · 8,378 AI replies to 11,907 messages · since 2 Nov" },
+      { name: "Mohinur culinary", handle: "mohinur_culinary", what: "Cooking courses", chats: 905, detail: "1,059 AI replies · since 27 Nov" },
+      { name: "Doktor Mohimjon", handle: "dr_ruzmetova_m", what: "Clinic", chats: 316, detail: "561 AI replies · since 30 Nov" },
+    ],
+    price: "From 199,000 soʻm a month",
+    quote: null as null | { text: string; lang: string; translation?: string; who: string; business: string; when: string },
+  },
+  hrhub: {
+    href: "https://hrhub.uz",
+    // As listed publicly on hrhub.uz/customers.
+    clients: [
+      ["Retail", ["Dehkon supermarket", "Dehkon bozor", "Texnobozor", "Taxtakon", "Russkiy Les", "Avelo", "ARJA", "Urganch Univermag", "Monna posuda", "Muhuddin Stroy Market", "MegaMart Groups"]],
+      ["Pharmacy and medical", ["Dehkon dorixona", "Rash Pharm", "Immun Gold Medical", "Pharm Market Groups", "Abbos Golden Pharm", "Baq-baq kompaniyasi"]],
+      ["Food", ["Sofra", "Tokyo", "Caffelito Coffee", "Terra Cafeteria"]],
+      ["Education", ["DATA UNION", "Today Taʼlim", "Bukhara International school"]],
+      ["Services", ["Limit.uz", "Texnoprof", "Xodim Agency"]],
+      ["Logistics", ["MOVEME", "Uchqur distribution"]],
+      ["Hotel", ["Wyndham Garden Khiva"]],
+    ] as [string, string[]][],
+    stories: [
+      { name: "Dehkon group", sector: "Retail and pharmacy", figure: ["450+", "employees"], minor: [["5+", "companies"], ["40+", "branches"]], line: "A supermarket, a bazaar and pharmacies under one holding. One login sees every company's attendance.",
+        logos: [["dehkon-supermarket", "Dehkon supermarket", 206, 56], ["dehkon-bozor", "Dehkon bozor", 206, 56], ["dehkon-dorixona", "Dehkon dorixona", 228, 62]] },
+      { name: "ASAKA EXPORT HOSIL", sector: "Agriculture and export", tag: "HRHub's biggest client", figure: ["350+", "employees"], minor: [], line: "Face recognition terminals feed attendance straight into the timesheet." },
+      { name: "Uchqur distribution", sector: "Logistics", figure: ["75+", "employees"], minor: [], line: "KPI comes from the sales system, the bonus lands in the salary by itself, and agents see their rating on their phones.",
+        logos: [["uchqur-distribution", "Uchqur", 210, 55]] },
+    ] as { name: string; sector: string; tag?: string; figure: [string, string]; minor: [string, string][]; line: string; logos?: [string, string, number, number][] }[],
+  },
+  durbin: {
+    href: "https://durbin.uz",
+    // Graded warm at import. Faces given as % of the frame, for arrows and crops.
+    photos: {
+      team: { src: "/me/durbin/team.jpg", w: 1280, h: 1280, me: [35, 31], ceo: [46, 47] }, // me: back row, far left. CEO: seated, centre.
+      deskSide: { src: "/me/durbin/desk-side.jpg", w: 576, h: 323 },
+      deskPov: { src: "/me/durbin/desk-pov.jpg", w: 552, h: 311 },
+      lobby: { src: "/me/durbin/lobby.jpg", w: 768, h: 1024 },
+      selfie: { src: "/me/durbin/selfie.jpg", w: 768, h: 1024 },
+      login: { src: "/me/durbin/login.jpg", w: 768, h: 1024 },
+    },
+  },
+};

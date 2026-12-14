@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Caveat, DM_Sans, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/lib/content";
 
-// Archivo variable — we drive the width axis (up to 125) for the machined display look.
+// Archivo variable: the hero name drives its width axis (up to 125).
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
@@ -11,24 +11,86 @@ const archivo = Archivo({
   display: "swap",
 });
 
+// The site's main face: closest free match to Goga (Narrow Type), the face juanmora.co uses.
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
+
+// Handwriting: the header's S tile, the clock note, the notes and arrows on the Durbin photos.
+const caveat = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand", display: "swap" });
+
+// Plex covers the Cyrillic DM Sans lacks (AI Admin's dialect message). Only a fallback, so it is
+// not preloaded: the browser fetches the subset it needs when that text renders.
 const plexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600"],
   variable: "--font-plex-sans",
   display: "swap",
+  preload: false,
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
+const SITE = "https://www.srdev.uz";
+const TITLE = `${profile.name} · Full-stack Software Engineer`;
+const DESCRIPTION =
+  "Full-stack engineer in Urganch, Uzbekistan. I built Writify and AI Admin solo, HRHub's mobile API, and Durbin's CRM and HR modules. Next.js, NestJS, PostgreSQL.";
 
 export const metadata: Metadata = {
-  title: `${profile.name} · ${profile.role}`,
-  description: `Portfolio of ${profile.name}, ${profile.role} based in ${profile.location}.`,
+  metadataBase: new URL(SITE),
+  title: { default: TITLE, template: `%s · ${profile.name}` },
+  description: DESCRIPTION,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: SITE }],
+  creator: profile.name,
+  alternates: { canonical: "/" },
+  // icons, apple-icon, opengraph-image and twitter-image come from the files in src/app
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: profile.name,
+    locale: "en_US",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
+
+export const viewport: Viewport = {
+  // the page opens on the night hero: the browser bar matches it
+  themeColor: "#171311",
+  colorScheme: "light",
+};
+
+// Only facts the site itself states.
+const PERSON = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Full-stack Software Engineer",
+  url: SITE,
+  image: `${SITE}/opengraph-image.png`,
+  sameAs: profile.socials.filter((s) => s.href.startsWith("https://")).map((s) => s.href),
+  address: { "@type": "PostalAddress", addressLocality: "Urganch", addressCountry: "UZ" },
+  knowsLanguage: ["en", "uz"],
+};
+
+// Momo Trust Display (OFL) for the hero tagline. It is not in this Next's font list, so it comes
+// from Google Fonts, inserted by script so it never blocks the first paint (the loader covers the
+// tagline while it arrives). text= asks for just the tagline's letters.
+const MOMO = `https://fonts.googleapis.com/css2?family=Momo+Trust+Display&display=swap&text=${encodeURIComponent("building withAI agents")}`;
+
+// Before paint: the reader's story/facts pick, and the tagline font.
+const PRE_PAINT = `(function(){try{if(localStorage.getItem('v2-read')==='facts')document.documentElement.dataset.read='facts'}catch(e){}var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(MOMO)};document.head.appendChild(l)})();`;
+
+// The loader (page.tsx) ends when the hero is ready, not on a timer: the name's and the body's fonts
+// loaded plus the hero poster decoded. It shows at least 0.95 s, long enough to write its hello (0.3 s on a
+// return visit this session), and ends by 2.2 s after navigation. Not fonts.ready: WebKit holds it until the load event.
+// html[data-ld] is the one signal: on/again = loading (the hero and header wait), out = leaving.
+// On out, the hero's CSS entrances jump ahead 1.35 s so their stagger (written from 1.45 s) starts now.
+// ponytail: elements still unparsed at out (very slow HTML) keep their full delay; fine for one hero.
+// A deep link, reload or back/forward may open away from the hero: no loader (no data-ld), the hero just plays in.
+const LOADER = `(function(){var d=document.documentElement,t0=performance.now(),max;function out(){if(d.dataset.ld==='out')return;clearTimeout(max);d.dataset.ld='out';try{sessionStorage.setItem('v2-ld','1')}catch(e){}document.getAnimations&&document.getAnimations().forEach(function(a){if(/^(rise|up|hdrDrop)$/.test(a.animationName)&&a.currentTime<1350)a.currentTime=1350})}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return out();var nt=(performance.getEntriesByType('navigation')[0]||{}).type;if(location.hash||nt==='reload'||nt==='back_forward')return;var again=sessionStorage.getItem('v2-ld'),min=again?300:950;d.dataset.ld=again?'again':'on';max=setTimeout(out,2200-performance.now());new Promise(function(r){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r()}).then(function(){var v=document.querySelector('#top video'),i=new Image(),cs=getComputedStyle(d),f=document.fonts;return Promise.all([f&&f.load('600 1em '+cs.getPropertyValue('--font-archivo')),f&&f.load('500 1em '+cs.getPropertyValue('--font-dm')),v&&v.poster&&(i.src=v.poster,i.decode())])}).catch(function(){}).then(function(){setTimeout(out,t0+min-performance.now())})}catch(e){out()}})();`;
+
+// No JavaScript: show what framer would have faded in, and keep the header over the night hero only
+// (it can't follow the sections' colours without script).
+const NO_JS = `<style>main [style*="opacity:0"]:not(#about *){opacity:1!important;transform:none!important;visibility:visible!important}header.hdr{position:absolute}[role=group][aria-label^="How to read"]{display:none}video::-webkit-media-controls{display:none!important}</style>`;
 
 export default function RootLayout({
   children,
@@ -39,17 +101,19 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${dmSans.variable} ${plexSans.variable} ${caveat.variable} h-full antialiased`}
     >
       <head>
-        {/* set theme before paint — no flash of the wrong theme */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`,
-          }}
-        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOADER }} />
+        <noscript dangerouslySetInnerHTML={{ __html: NO_JS }} />
       </head>
-      <body className="min-h-full bg-paper text-ink">{children}</body>
+      <body className="min-h-full">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON).replace(/</g, "\\u003c") }} />
+        {children}
+      </body>
     </html>
   );
 }
