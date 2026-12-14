@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* where the hero's wall clock hangs: landscape screens md and up, not ultra wide (the photo's top is cropped there) */
+@custom-variant wall (@media (min-width: 768px) and (orientation: landscape) and (max-aspect-ratio: 2/1));
+
 /* Brand tokens. The page (src/app/v2) sets the full palette on .v3; these cover what sits outside it. */
 :root {
   --paper: #faf6ef;

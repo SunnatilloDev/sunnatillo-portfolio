@@ -74,7 +74,7 @@ const PERSON = {
 // Momo Trust Display (OFL) for the hero tagline. It is not in this Next's font list, so it comes
 // from Google Fonts, inserted by script so it never blocks the first paint (the loader covers the
 // tagline while it arrives). text= asks for just the tagline's letters.
-const MOMO = `https://fonts.googleapis.com/css2?family=Momo+Trust+Display&display=swap&text=${encodeURIComponent("Full-stack engineer, building withAI agents")}`;
+const MOMO = `https://fonts.googleapis.com/css2?family=Momo+Trust+Display&display=swap&text=${encodeURIComponent("Full-stack engineer. Building withAI agents")}`;
 
 // Before paint: the reader's story/facts pick, the lights (v2/lights.ts: off = html[data-theme=dark],
 // with the night photo preloaded at high priority (srcset and sizes as on the hero's img) and the browser bar set to BAR.off), whether the

@@ -8,6 +8,7 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { profile } from "@/lib/content";
 import { Brand, EASE, Roll, useReduce } from "./kit";
 import { toggleLights, useLights } from "./lights";
+import { HireFlow } from "./hire";
 
 const HAND = { fontFamily: "var(--font-hand)" };
 
@@ -37,7 +38,7 @@ function gap(d: number) {
 const greet = (h: number) =>
   h >= 5 && h < 12 ? "Good morning from Urganch." : h >= 12 && h < 18 ? "Good afternoon from Urganch." : h >= 18 && h < 23 ? "Good evening from Urganch." : "Night here. Your email will keep till morning.";
 
-function useClock() {
+export function useClock() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     let t = 0;
@@ -108,7 +109,8 @@ export function Header() {
   const [past, setPast] = useState(false);
   const [note, setNote] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
-  const s = useRef({ last: 0, run: 0, raf: 0, hover: false, noteT: 0, pt: "" });
+  const slot = useRef<HTMLSpanElement>(null);
+  const s = useRef({ last: 0, run: 0, raf: 0, hover: false, noteT: 0, pt: "", hold: 0 });
   const clock = useClock();
   const off = useLights();
   const { scrollY } = useScroll();
@@ -139,7 +141,7 @@ export function Header() {
     if (d > 0 !== st.run > 0) st.run = 0;
     st.run += d;
     if (y < 400 || st.run < -24) setHidden(false);
-    else if (st.run > 48 && !reduce && !st.hover && !bar.current?.querySelector(":focus-visible")) setHidden(true);
+    else if (st.run > 48 && !reduce && !st.hover && performance.now() > st.hold && !bar.current?.querySelector(":focus-visible")) setHidden(true);
   });
 
   useEffect(() => {
@@ -147,7 +149,14 @@ export function Header() {
     probe();
     const t = setTimeout(probe, 2200); // after the loader has lifted
     addEventListener("resize", probe);
+    // Hire me is pouring in (hire.tsx): stay put until it has landed
+    const hold = () => {
+      st.hold = performance.now() + 1500;
+      setHidden(false);
+    };
+    addEventListener("hire-dock", hold);
     return () => {
+      removeEventListener("hire-dock", hold);
       clearTimeout(t);
       removeEventListener("resize", probe);
       cancelAnimationFrame(st.raf);
@@ -250,7 +259,8 @@ export function Header() {
           </nav>
 
           <div className={`pointer-events-auto flex items-center justify-self-end max-md:-mr-3 md:gap-6 ${shade}`}>
-            <div className="relative hidden xl:block" onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
+            {/* over the hero the wall clock (wall-clock.tsx) tells the time, so this one waits until you are past it */}
+            <div className={`relative hidden transition-[opacity,visibility] duration-500 xl:block ${past ? "" : "wall:invisible wall:opacity-0"}`} onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
               <button
                 type="button"
                 aria-label={`Local time in Urganch, ${clock.urg}`}
@@ -297,7 +307,7 @@ export function Header() {
                 </p>
               </motion.div>
             </div>
-            <i aria-hidden className="hidden h-3.5 w-px bg-current opacity-25 xl:block" />
+            <i aria-hidden className={`hidden h-3.5 w-px bg-current opacity-25 transition-[opacity,visibility] duration-500 xl:block ${past ? "" : "wall:invisible wall:opacity-0"}`} />
             {/* phones: four 44px marks side by side, no gap, so the tap targets touch but never overlap.
                 ponytail: under 380px the three links narrow to 40px so the switch fits at 360; a menu if a fifth comes */}
             {LINKS.map((l) => (
@@ -324,9 +334,12 @@ export function Header() {
             >
               <SwitchMark off={off} />
             </button>
+            {/* where Hire me settles once you scroll past the hero (hire.tsx pours it in) */}
+            <span ref={slot} aria-hidden className="hidden h-9 w-[108px] shrink-0 [@media(min-width:1024px)_and_(orientation:landscape)_and_(max-aspect-ratio:2/1)]:block" />
           </div>
         </motion.div>
       </header>
+      <HireFlow slot={slot} />
     </>
   );
 }

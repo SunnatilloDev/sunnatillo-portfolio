@@ -48,6 +48,8 @@ import { Brand, Fill, GRAIN, Letters, ProjectIcon, SHORT, T, label, useMedia, us
 import { printPosters } from "./posters";
 import { toggleLights, useLights } from "./lights";
 import { HeroRoom, Tea, useDodge } from "./hero-room";
+import { ClockTouch, WallClock } from "./wall-clock";
+import { HIRE_HREF, HIRE_PILL, HireLabel } from "./hire";
 
 // Photos: drop them in public/me/ (see notes/juanmora.md for the shot list).
 // Until then the gradient under each one paints an empty lamp-lit room.
@@ -123,7 +125,7 @@ function Reel({ posters, m }: { posters: string[]; m: MotionValue<number> }) {
   useMotionValueEvent(m, "change", (v) => setK(Math.min(3, Math.floor(v * 4))));
   return (
     <span
-      className="rise relative mx-[0.06em] inline-block h-[0.85em] min-w-[1.6em] flex-1 overflow-hidden rounded-[0.08em] bg-[var(--acc)] align-middle"
+      className="rise relative -top-[0.3em] mx-[0.06em] inline-block h-[1em] min-w-[1.6em] flex-1 overflow-hidden rounded-[0.08em] bg-[var(--acc)] align-middle"
       style={{ animationDelay: "2.2s" }}
     >
       {[0, 1, 2, 3].map((i) => (
@@ -166,8 +168,8 @@ const CHARMS = [
 ];
 // Soft-cornered display face for "building with AI agents" (one weight, 400). Loaded in layout.tsx.
 const MOMO = "'Momo Trust Display', var(--font-dm)";
-const ROLE = ["Full-stack", "engineer,"];
-const LINES = ["building with", "AI agents"];
+const ROLE = ["Full-stack", "engineer"];
+const LINES = ["Building with", "AI agents"];
 
 // A steel split ring. Drawn twice per keychain: the whole ring behind the letter, and its left
 // half again in front of it, so it crosses over the stroke on one side and under it on the other.
@@ -309,9 +311,10 @@ function Tagline() {
   // the letters are split around the keychains, so screen readers get the line whole, once
   // what I do comes first, in the same sentence: two short lines, so it stays clear of my hair
   return [
-    <span key="sr" className="sr-only">Full-stack engineer, building with AI agents (Claude, ChatGPT and Cursor)</span>,
+    <span key="sr" className="sr-only">Full-stack engineer. Building with AI agents (Claude, ChatGPT and Cursor)</span>,
+    // on landscape desktops the role moves to the wall left of my head (Hero), so the sentence reads across me
     ...ROLE.map((text, i) => (
-      <span key={text} aria-hidden className="rise block" style={{ animationDelay: `${1.25 + i * 0.1}s` }}>
+      <span key={text} aria-hidden className="rise block text-[1.75em] leading-[0.92] md:text-[1.45em] md:landscape:hidden" style={{ animationDelay: `${1.25 + i * 0.1}s` }}>
         {text}
       </span>
     )),
@@ -319,7 +322,7 @@ function Tagline() {
     <span
       key={line}
       aria-hidden
-      className={`rise relative block ${line ? "z-[1]" : "z-[2]"}`}
+      className={`rise relative block ${line ? "z-[1]" : "z-[2] mt-[0.45em] md:landscape:mt-0"}`}
       style={{ animationDelay: `${2.25 + line * 0.1}s` }}
     >
       {[...text].map((c, at) => {
@@ -349,7 +352,7 @@ function Tagline() {
               <span className="relative z-10 -mt-[0.03em] h-[0.1em] w-[0.06em] rounded-full border-[max(1.5px,0.014em)] border-[#a3a6ad] shadow-[0_1px_1px_rgb(20_10_0/.4)]" />
               <span className="relative z-10 -mt-[0.02em] h-[0.09em] w-[max(2px,0.02em)] rounded-full bg-[linear-gradient(90deg,#7b7e85,#eef0f3,#8b8e95)] shadow-[0_1px_1px_rgb(20_10_0/.4)]" />
               {/* the charm: thick glossy acrylic, a metal eyelet at the top */}
-              <span className="relative -mt-[0.06em] grid size-[max(1.4rem,0.5em)] place-items-center rounded-[28%] bg-[linear-gradient(165deg,#ffffff,#eee7da)] p-[0.08em] pt-[0.11em] shadow-[0_0.04em_0_#d2c7b4,0_0.04em_0_1px_rgb(60_40_20/.18),0_14px_22px_-8px_rgb(40_20_0/.65)]">
+              <span className="relative -mt-[0.06em] grid size-[max(1.05rem,0.5em)] place-items-center md:size-[max(1.4rem,0.5em)] rounded-[28%] bg-[linear-gradient(165deg,#ffffff,#eee7da)] p-[0.08em] pt-[0.11em] shadow-[0_0.04em_0_#d2c7b4,0_0.04em_0_1px_rgb(60_40_20/.18),0_14px_22px_-8px_rgb(40_20_0/.65)]">
                 <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[linear-gradient(170deg,rgb(255_255_255/.9),rgb(255_255_255/0)_38%)]" />
                 <span className="absolute top-[0.025em] left-1/2 size-[max(6px,0.07em)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#3a2c20_0_32%,#f4f5f7_38%,#9a9da3_68%,#dfe1e5_100%)] shadow-[0_1px_1px_rgb(20_10_0/.35)]" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -386,7 +389,7 @@ function WallSwitch() {
         onClick={(e) => toggleLights(e.currentTarget)}
         className="pointer-events-auto absolute top-[26.4%] left-[28.2%] h-[3.8%] w-[2.7%] cursor-pointer rounded-[3px] outline-offset-4 focus-visible:outline-[var(--wall)]! before:absolute before:-inset-[35%] before:rounded-[40%] before:bg-[radial-gradient(closest-side,rgb(255_222_160/.34),rgb(255_222_160/.1)_45%,transparent_75%)] before:opacity-0 before:mix-blend-screen before:transition-opacity before:duration-300 before:content-[''] after:absolute after:top-1/2 after:left-1/2 after:size-[max(100%,44px)] after:-translate-1/2 after:content-[''] hover:before:opacity-100 focus-visible:before:opacity-100"
       />
-      <div aria-hidden className="hint absolute top-[31.2%] right-[71.6%] flex flex-col items-end text-[var(--wall)]">
+      <div aria-hidden className="hint absolute top-[33.5%] right-[71.6%] flex flex-col items-end text-[var(--wall)]">
         <svg width="64" height="44" viewBox="0 0 64 44" className="overflow-visible" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M8 42C14 28 30 22 58 6" />
           <path d="M46.3 8.5 58 6l-4.3 9" />
@@ -410,9 +413,9 @@ export function Hero({ posters }: { posters: string[] }) {
   // the name breathes with the mouse: one word narrows as the other widens (Archivo's wdth axis, 62 to 125)
   const left = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [70, 122])}`;
   const right = useMotionTemplate`'wdth' ${useTransform(m, [0, 1], [122, 70])}`;
-  const tagR = useTransform(m, [0, 1], [-44, 22]); // less room on the right: the keychains stay clear of the edge
   const par = reduce ? { y: 0, scale: 1.06 } : { y, scale };
   const dodge = useDodge();
+  const [clockOn, setClockOn] = useState(false);
 
   return (
     <section
@@ -429,6 +432,7 @@ export function Hero({ posters }: { posters: string[] }) {
       >
         <div data-room className={ROOM_BOX}>
           <HeroRoom dodge={dodge} />
+          <WallClock on={clockOn} />
         </div>
       </motion.div>
       {/* a light film grain over the photo */}
@@ -451,38 +455,63 @@ export function Hero({ posters }: { posters: string[] }) {
       <motion.div style={par} className="pointer-events-none absolute inset-0 [container-type:size] max-md:hidden md:origin-[15%_85%]">
         <div className={ROOM_BOX}>
           <WallSwitch />
+          <ClockTouch on={clockOn} set={setClockOn} />
         </div>
       </motion.div>
 
       {/* three sizes only: the name, this tagline (about half the name), and one small label size.
-          The role opens the tagline. The tagline leans away from the mouse. Portrait tablets crop the tea out
+          The role opens the tagline. Where the wall clock hangs, the
+          tagline sits just under it, placed in the photo's terms (the room box, scaled 1.06 from 15% 85%). Portrait tablets crop the tea out
           and have no room beside the head, so there it sits under the face and the name goes back down. */}
-      <motion.p
-        style={{ x: tagR, fontFamily: MOMO }}
-        className="absolute top-[54%] right-5 md:portrait:!top-[50%] text-right text-[2.1rem] leading-[0.92] font-normal tracking-[-0.015em] text-[var(--wall)] md:top-[19%] md:right-12 md:text-[5vw]"
+      <p
+        style={{ fontFamily: MOMO }}
+        className="absolute top-[54%] right-5 md:portrait:!top-[50%] text-right text-[1.2rem] leading-[0.92] font-normal tracking-[-0.015em] text-[var(--wall)] md:top-[19%] md:right-12 md:text-[2.7vw] md:portrait:text-[3.6vw] wall:!top-[calc(74.4svh-0.3525*max(66.667vw,100svh))]"
       >
         <Tagline />
-      </motion.p>
+      </p>
+      {/* the sentence's first half, high on the window side (landscape desktops). White in difference blend:
+          each letter inverts what is behind it, dark on the lace, light on the window. It stays put (no lean)
+          and stops short of the light switch */}
+      <p
+        aria-hidden
+        style={{ fontFamily: MOMO }}
+        className="absolute top-[max(92px,8.5%)] left-10 hidden text-[5vw] leading-[0.92] font-normal tracking-[-0.015em] text-[#fbf1df] [text-shadow:0_1px_2px_rgb(40_20_0/.35),0_6px_28px_rgb(40_20_0/.45)] md:landscape:block"
+      >
+        {ROLE.map((text, i) => (
+          <span key={text} className="rise block" style={{ animationDelay: `${1.25 + i * 0.1}s` }}>
+            {text}
+          </span>
+        ))}
+      </p>
 
       <motion.div
         style={{ y: reduce ? 0 : nameY }}
         className="absolute inset-x-4 bottom-5 md:inset-x-10 md:bottom-7"
       >
+        {/* Hire me, on the left above the name. Where it flows into the bar (hire.tsx) this one only holds the place */}
+        <a
+          href={HIRE_HREF}
+          data-hire
+          className={`rise mb-[6vw] ml-[0.2vw] md:mb-[3.8vw] [html[data-hire=flow]_&]:invisible md:text-[17px] ${HIRE_PILL}`}
+          style={{ animationDelay: "2.4s" }}
+        >
+          <HireLabel />
+        </a>
         <h1
           aria-label={profile.name}
           style={{ fontFamily: "var(--font-archivo)" }}
-          className="flex flex-wrap items-center justify-between text-[15vw] leading-[0.86] font-semibold tracking-[-0.035em] md:mb-[calc(25svh-max(5.556vw,8.333svh)-30px)] md:portrait:mb-0 md:flex-nowrap md:text-[8.5vw]"
+          className="flex flex-wrap items-center justify-between text-[12.5vw] leading-[0.86] font-semibold tracking-[-0.035em] md:mb-[calc(25svh-max(5.556vw,8.333svh)-30px-5svh)] md:portrait:mb-0 md:flex-nowrap md:text-[7vw]"
         >
           <motion.span
             style={{ fontVariationSettings: left }}
-            className="scale-y-[1.15] whitespace-nowrap"
+            className="origin-bottom scale-y-[1.4] whitespace-nowrap"
           >
             <Letters text="Sunnatillo" delay={1.45} />
           </motion.span>
           <Reel posters={posters} m={m} />
           <motion.span
             style={{ fontVariationSettings: right }}
-            className="scale-y-[1.15] whitespace-nowrap"
+            className="origin-bottom scale-y-[1.4] whitespace-nowrap"
           >
             <Letters text="Ruzmetov" delay={1.6} />
           </motion.span>
