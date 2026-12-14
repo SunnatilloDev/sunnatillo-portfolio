@@ -2,8 +2,8 @@
 
 // The projects folder between the Story and Selected work. Saffron card stock,
 // lit from the top right, four index dividers that rise out of it as you scroll in.
-// Each tab jumps to its chapter and shows its headline figure, the folder itself opens the
-// first one. Under it, two more tabs pick story or facts. It is also the #work anchor.
+// Each tab jumps to its project's screen below and shows its headline figure, the folder itself opens the
+// first one. It is also the #work anchor.
 // Not pinned: the scroll only lifts the sheets, hover and the pointer do the rest.
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,7 +15,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { projects } from "@/lib/content";
-import { EASE, Fill, GRAIN, ProjectIcon, READ_MIN, T, setRead, useP, useRead, useReduce, type Read } from "../kit";
+import { EASE, Fill, GRAIN, ProjectIcon, T, useP, useReduce } from "../kit";
 
 const ease = cubicBezier(...EASE);
 
@@ -87,57 +87,6 @@ function Divider({
         {WHO[p.title] && ` · ${WHO[p.title]}`}
       </span>
     </motion.a>
-  );
-}
-
-/* ── Story or facts: two more tabs of the same stock, same radios as the READ pill ── */
-
-// The picked look is CSS keyed on <html data-read>, so it is right before hydration. Literal strings: Tailwind reads them.
-const PICK: Record<Read, { say: string; tab: string; on: string; off: string }> = {
-  story: {
-    say: "the whole story",
-    tab: "bg-[var(--acc)] text-[var(--night)] [[data-read=facts]_&]:bg-[var(--t0)] [[data-read=facts]_&]:text-[var(--ink)]/70",
-    on: "inline-block [[data-read=facts]_&]:hidden",
-    off: "hidden [[data-read=facts]_&]:inline-block",
-  },
-  facts: {
-    say: "just the facts",
-    tab: "bg-[var(--t0)] text-[var(--ink)]/70 [[data-read=facts]_&]:bg-[var(--acc)] [[data-read=facts]_&]:text-[var(--night)]",
-    on: "hidden [[data-read=facts]_&]:inline-block",
-    off: "inline-block [[data-read=facts]_&]:hidden",
-  },
-};
-
-function ReadPick() {
-  const mode = useRead();
-  return (
-    <fieldset className="mt-5 flex min-w-0 flex-wrap items-end justify-center gap-x-6 gap-y-3">
-      <legend className="sr-only">How much time do you have?</legend>
-      {/* the tabs stand on a sliver of the same sheet */}
-      <div className="flex gap-1.5 rounded-[3px] px-2 shadow-[inset_0_-5px_0_var(--t0),0_1px_0_color-mix(in_srgb,var(--ink)_8%,transparent)]">
-        {(["story", "facts"] as const).map((m) => (
-          <label key={m} className="cursor-pointer rounded-t-[8px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink)]">
-            <input type="radio" name="v2-read" value={m} checked={mode === m} onChange={() => setRead(m)} className="sr-only" />
-            <span
-              className={`mb-[5px] flex items-center gap-2 rounded-t-[8px] px-3 py-2 text-left text-[12.5px] leading-tight font-semibold tabular-nums shadow-[0_-6px_10px_-8px_rgb(70_35_0/.22)] transition-colors duration-300 motion-reduce:transition-none md:whitespace-nowrap ${PICK[m].tab}`}
-            >
-              <svg aria-hidden viewBox="0 0 28 28" className={`size-3.5 shrink-0 rounded-full bg-[var(--night)] ${PICK[m].on}`}>
-                <path d="M8.5 14.5l3.6 3.6 7.4-7.6" fill="none" stroke="var(--acc)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <i aria-hidden className={`size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--ink)_25%,transparent)] ${PICK[m].off}`} />
-              {/* phones: the time over the words, so both tabs fit side by side */}
-              <span>
-                About {READ_MIN[m]} min<span className="max-md:hidden"> · </span>
-                <span className="font-medium max-md:block">{PICK[m].say}</span>
-              </span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <p className="-rotate-3 text-[21px] leading-none font-bold text-[var(--amber)] md:mb-1 md:text-[24px]" style={{ fontFamily: "var(--font-hand)" }}>
-        in a rush? no hard feelings
-      </p>
-    </fieldset>
   );
 }
 
@@ -294,7 +243,6 @@ export function Folder() {
 
         <motion.div style={{ opacity: capO, y: capY }} className="relative mt-8 flex flex-col items-center text-center md:mt-[7vh]">
           <p className={`${T.lead} text-balance text-[var(--ink)]`}>Four of many. The rest are at the end.</p>
-          <ReadPick />
         </motion.div>
       </div>
     </section>

@@ -5,6 +5,7 @@
 // sections, ink on paper. The clock carries a handwritten note with the time gap.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { profile } from "@/lib/content";
 import { Brand, EASE, Roll, useReduce } from "./kit";
 import { toggleLights, useLights } from "./lights";
@@ -110,6 +111,8 @@ export function Header() {
   const [note, setNote] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLSpanElement>(null);
+  // on a project page (/work/<id>) the section links go back to the home page
+  const home = usePathname() === "/" ? "" : "/";
   const s = useRef({ last: 0, run: 0, raf: 0, hover: false, noteT: 0, pt: "", hold: 0 });
   const clock = useClock();
   const off = useLights();
@@ -220,7 +223,7 @@ export function Header() {
             aria-hidden
             className={`absolute inset-x-0 top-0 -bottom-6 -z-10 bg-[color-mix(in_srgb,var(--under,var(--paper))_95%,transparent)] backdrop-blur-[16px] transition-[opacity,background-color] duration-500 [mask-image:linear-gradient(#000_62%,transparent)] ${past ? "opacity-100" : "opacity-0"}`}
           />
-          <a href="#top" aria-label="Sunnatillo Ruzmetov, back to top" className={`pointer-events-auto -ml-2 flex h-11 items-center gap-2 justify-self-start rounded-[8px] pl-2 md:-mx-2 md:h-9 md:px-2 ${shade}`}>
+          <a href={home || "#top"} aria-label={home ? "Sunnatillo Ruzmetov, home" : "Sunnatillo Ruzmetov, back to top"} className={`pointer-events-auto -ml-2 flex h-11 items-center gap-2 justify-self-start rounded-[8px] pl-2 md:-mx-2 md:h-9 md:px-2 ${shade}`}>
             <Roll>Sunnatillo</Roll>
             <i aria-hidden className={`hidden size-1.5 rounded-full transition-colors duration-500 md:block ${dark ? "bg-[var(--acc)]" : "bg-[color-mix(in_oklab,var(--acc2)_70%,var(--ink))]"}`} />
             <span className="hidden md:contents">
@@ -239,7 +242,7 @@ export function Header() {
             {(["about", "top", "work"] as const).map((id) =>
               id === "top" ? (
                 // ponytail: under sm the S tile goes so Email, GitHub and Résumé fit at 360; the name beside it is also back to top
-                <a key={id} href="#top" aria-label="Back to top" className={`${tap} group grid size-9 place-items-center rounded-[11px] max-sm:hidden`}>
+                <a key={id} href={home || "#top"} aria-label={home ? "Home" : "Back to top"} className={`${tap} group grid size-9 place-items-center rounded-[11px] max-sm:hidden`}>
                   <span
                     aria-hidden
                     style={HAND}
@@ -249,7 +252,7 @@ export function Header() {
                   </span>
                 </a>
               ) : (
-                <a key={id} href={`#${id}`} aria-current={part === id ? "location" : undefined} className={`${item} ${part === id ? "text-[var(--night)]" : ""}`}>
+                <a key={id} href={`${home}#${id}`} aria-current={part === id ? "location" : undefined} className={`${item} ${part === id ? "text-[var(--night)]" : ""}`}>
                   {/* where you are: a saffron chip */}
                   {part === id && <span aria-hidden className="absolute inset-1 -z-10 rounded-full bg-[var(--acc)] shadow-[inset_0_-1px_0_rgb(232_148_28/.5)]" />}
                   <Roll>{id === "about" ? "About" : "Work"}</Roll>

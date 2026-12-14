@@ -15,12 +15,12 @@ const HAND = { fontFamily: "var(--font-hand)" };
 const META_INK = `${T.meta} text-[var(--ink)]/70`;
 
 type Quote = { text: string; who: string; detail: string; when: string; joke?: string; founder?: boolean };
-const [HERO, ...REST]: Quote[] = [
+export const [HERO, ...REST]: Quote[] = [
   ...W.testimonials,
   ...(W.founderNote ? [{ text: W.founderNote, who: "Sunnatillo", detail: "Founder of Writify", when: "", founder: true }] : []),
 ];
 
-const META: ChapterMeta = {
+export const META: ChapterMeta = {
   n: 1,
   id: "writify",
   name: P.title,
@@ -77,7 +77,7 @@ function Stats({ reduce }: { reduce: boolean }) {
 /* ── What students say ────────────────────────────────────────────── */
 
 // A drawn “ (two filled sixes): DM Sans's own glyph is two slanted wedges that read as "//".
-function QuoteMark({ className }: { className: string }) {
+export function QuoteMark({ className }: { className: string }) {
   const six = "M2 54C2 30 15 11 38 2l5 8C30 17 24 26 22 34c13-1 23 8 23 20 0 12-10 21-22 21C11 75 2 66 2 54z";
   return (
     <svg aria-hidden viewBox="0 0 100 76" className={`fill-[var(--acc)] ${className}`}>
@@ -96,7 +96,7 @@ function Avatar({ founder }: { founder?: boolean }) {
   );
 }
 
-function Attribution({ q }: { q: Quote }) {
+export function Attribution({ q }: { q: Quote }) {
   return (
     <figcaption className="flex items-center gap-3.5">
       <Avatar founder={q.founder} />
@@ -145,7 +145,7 @@ function Hero({ q, reduce }: { q: Quote; reduce: boolean }) {
 }
 
 // The rest, as the messages they arrived as. A joke gets my answer in the margin, by hand.
-function Bubble({ q }: { q: Quote }) {
+export function Bubble({ q }: { q: Quote }) {
   return (
     <motion.figure {...enter} className="min-w-0">
       {q.founder && <p className={`mb-3 ${label}`}>From the founder</p>}
@@ -258,7 +258,7 @@ function Report() {
               </span>
             </button>
           )}
-          <NextLink href="#ai-admin">Next: AI Admin</NextLink>
+          <NextLink href="/work/ai-admin">Next: AI Admin</NextLink>
         </div>
         {open && (
           <motion.section

@@ -43,13 +43,13 @@ const H = selected.hrhub;
 const P = projects[2];
 const HOST = new URL(H.href).host;
 const TOTAL = P.unit.split(" ")[0]; // "80+"
-const LISTED = H.clients.reduce((n, [, names]) => n + names.length, 0);
-const MORE = `${parseInt(TOTAL) - LISTED}+`;
+export const LISTED = H.clients.reduce((n, [, names]) => n + names.length, 0);
+export const MORE = `${parseInt(TOTAL) - LISTED}+`;
 
 // Rubber-stamp ink: the saffron family, darkened enough to read at 11px.
 const STAMP = "color-mix(in srgb,var(--acc2) 55%,var(--ink))"; // 4.7:1 on the sheet, small bold text; lights off it turns light, so the stamp drops multiply there
 
-const META: ChapterMeta = {
+export const META: ChapterMeta = {
   n: 3,
   id: "hrhub",
   name: P.title,
@@ -88,7 +88,7 @@ function Headline({ p }: { p: MotionValue<number> }) {
 
 // The client logos on file, matched to the listed names ("Uchqur" is listed as "Uchqur distribution").
 const LOGOS = H.stories.flatMap((s) => s.logos ?? []);
-const STUBS = H.clients.flatMap(([sector, names]) =>
+export const STUBS = H.clients.flatMap(([sector, names]) =>
   names.map((name, k) => ({
     name,
     sector,
@@ -99,7 +99,7 @@ const STUBS = H.clients.flatMap(([sector, names]) =>
 );
 
 // a slotted screw head at each end of the header plate
-const SCREW =
+export const SCREW =
   "relative size-2 shrink-0 rounded-full md:size-2.5 bg-[var(--desk)] shadow-[inset_0_0_0_1px_rgb(46_42_39/.28)] after:absolute after:inset-x-px md:after:inset-x-[2px] after:top-1/2 after:h-px after:-translate-y-1/2 after:-rotate-45 after:bg-[var(--ink)]/45 [[data-theme=dark]_&]:shadow-[inset_0_0_0_1px_rgb(255_236_200/.22)]";
 
 function Rack() {
@@ -929,7 +929,7 @@ function Built() {
           courses, document signing, rewards, <Named name="telegram">Telegram</Named> alerts
           when something breaks, OpenAPI docs.
         </motion.p>
-        <NextLink href="#durbin">Next: Durbin</NextLink>
+        <NextLink href="/work/durbin">Next: Durbin</NextLink>
       </div>
     </div>
   );

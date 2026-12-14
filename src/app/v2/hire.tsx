@@ -57,19 +57,20 @@ export function HireFlow({ slot }: { slot: RefObject<HTMLElement | null> }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    // no hero button (a project page): it simply sits in the bar
     const anchor = document.querySelector<HTMLElement>("[data-hire]");
-    if (!on || !anchor) return;
+    if (!on) return;
     root.dataset.hire = "flow";
     let raf = 0;
     let until = 0;
     let docked: boolean | null = null;
     let calm = 0;
     const frame = (t: number) => {
-      const a = anchor.getBoundingClientRect();
       const s = slot.current?.getBoundingClientRect();
       if (!s) return;
+      const a = anchor?.getBoundingClientRect() ?? s;
       // into the bar as soon as you start down the page; back out only near the top, so it never flickers
-      const next = docked ? scrollY > innerHeight * 0.06 : scrollY > innerHeight * 0.12;
+      const next = !anchor || (docked ? scrollY > innerHeight * 0.06 : scrollY > innerHeight * 0.12);
       if (next !== docked) {
         if (docked !== null && !reduce) {
           travel.set(1);
@@ -99,7 +100,7 @@ export function HireFlow({ slot }: { slot: RefObject<HTMLElement | null> }) {
         if (reduce) [x, y, w, h].forEach((m, i) => m.jump([r.left, r.top, r.width, r.height][i]));
       }
       // in the hero it fades in with the line above it
-      op.set(docked ? 1 : +getComputedStyle(anchor).opacity);
+      op.set(docked || !anchor ? 1 : +getComputedStyle(anchor).opacity);
       raf = t < until ? requestAnimationFrame(frame) : 0;
     };
     // measure while something is moving: scrolling, the mouse (the line leans), the bar sliding in or out

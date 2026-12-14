@@ -19,7 +19,7 @@ const [CONV, MSGS, LEADS] = A.totals;
 const SINCE = A.since.replaceAll(" ", "\u00a0"); // "1 October 2026", kept on one line
 const ONE_IN = Math.round(CONV[0] / LEADS[0]); // 577 of 4,772: about 1 in 8
 
-const META: ChapterMeta = {
+export const META: ChapterMeta = {
   n: 2,
   id: "ai-admin",
   name: "AI Admin",
@@ -34,11 +34,11 @@ const META: ChapterMeta = {
   ],
 };
 
-const CYR = { fontFamily: "var(--font-plex-sans)" }; // DM Sans has no Cyrillic: set the whole line in Plex so "2" and "90" match
+export const CYR = { fontFamily: "var(--font-plex-sans)" }; // DM Sans has no Cyrillic: set the whole line in Plex so "2" and "90" match
 const HAND = { fontFamily: "var(--font-hand)" }; // Caveat, latin only: English glosses only
 
 type Msg = { ai?: boolean; text: string; lang: string; gloss: string };
-const CHAT: Msg[] = [
+export const CHAT: Msg[] = [
   { text: "Биза 2 киз болб боржак адик жой боми", lang: "uz-Cyrl", gloss: "We are two girls. Is there a place for\u00a0us?" },
   {
     ai: true,
@@ -54,7 +54,7 @@ const CHAT: Msg[] = [
 // `${NEXT_PUBLIC_SITE_URL}/panel/…` (scheme included). No product attached, so no "Mahsulot" line, as in production.
 const TG_LINES = ["Sizga yangi lead: Dilnoza", "Telefon: +998 90 ••• •• 67", "Biznes: Demo · Chat", "https://aiadmin.uz/panel/…/leads?view=board&lead=…"];
 
-const FOOTNOTE = "A real conversation from the aiadmin.uz demo, replayed. Times are illustrative, the number is hidden.";
+export const FOOTNOTE = "A real conversation from the aiadmin.uz demo, replayed. Times are illustrative, the number is hidden.";
 const figures = (c: (typeof A.clients)[number]) => `${fmt(c.chats)} chats, ${c.detail.replaceAll(" · ", ", ")}`;
 
 // hidden while it can't be seen, so hidden links never take focus; "inherit" so a hidden page hides its pieces too.
@@ -393,7 +393,7 @@ export function AIAdminChapter() {
       {/* the chapter's last row, after the pin; 12vh under it because the next sheet overlaps the bottom 6vh */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 pb-[12vh] md:px-12">
         <Visit href={A.href} dark />
-        <NextLink href="#hrhub">Next: HRHub</NextLink>
+        <NextLink href="/work/hrhub">Next: HRHub</NextLink>
       </div>
     </Sheet>
   );

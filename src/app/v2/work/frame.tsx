@@ -1,15 +1,10 @@
 "use client";
 
-// Selected work: the four chapter sheets laid on the desk, and a last sheet with the rest.
-// The folder above is the contents, the intro and the story-or-facts pick, so there is none here.
+// The rest: GitHub's count and the other shipped work, after the four projects on the home page.
 import { useRef } from "react";
 import { motion, useMotionValue } from "framer-motion";
 import { github, otherWork, profile } from "@/lib/content";
 import { Brand, Fill, T, enter, label, useP, useReduce } from "../kit";
-import { AIAdminChapter } from "./aiadmin";
-import { DurbinChapter } from "./durbin";
-import { HRHubChapter } from "./hrhub";
-import { WritifyChapter } from "./writify";
 
 const GH = profile.socials.find((s) => s.label === "GitHub")!.href;
 const [CONTRIB, REPOS, SINCE] = github;
@@ -17,12 +12,11 @@ const [SAT, JOY] = otherWork;
 const ALSO: { name: string; line: string; href?: string }[] = [
   { name: SAT.title, line: `The backend of a digital SAT platform. ${SAT.unit}.`, href: SAT.href },
   { name: JOY.title, line: "The admin panel of a marketplace.", href: JOY.href },
-  // no public URLs yet: named, not linked
-  { name: "Skyline", line: "A 3D website for a construction company." },
-  { name: "Unstare", line: "A native macOS app." },
+  { name: "Skyline", line: "A 3D website for a construction company.", href: "https://building-3d-site.vercel.app/" },
+  { name: "Unstare", line: "A native macOS app.", href: "https://unstare.pages.dev/" },
 ];
 
-function Colophon() {
+export function Colophon() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReduce();
   const live = useP(ref, ["start 0.8", "start 0.1"]);
@@ -110,14 +104,3 @@ function Colophon() {
   );
 }
 
-export function SelectedWork() {
-  return (
-    <div className="bg-[var(--desk)]">
-      <WritifyChapter />
-      <AIAdminChapter />
-      <HRHubChapter />
-      <DurbinChapter />
-      <Colophon />
-    </div>
-  );
-}

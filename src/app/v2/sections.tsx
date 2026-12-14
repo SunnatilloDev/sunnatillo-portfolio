@@ -21,13 +21,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import {
-  otherWork,
-  profile,
-  projects,
-  toolkit,
-  type Tech,
-} from "@/lib/content";
+import { profile, toolkit } from "@/lib/content";
 import {
   siClaude,
   siLaravel,
@@ -44,7 +38,7 @@ import {
   siTypescript,
   type SimpleIcon,
 } from "simple-icons";
-import { Brand, Fill, GRAIN, Letters, ProjectIcon, SHORT, T, label, useMedia, useP, useReduce } from "./kit";
+import { Brand, Fill, GRAIN, Letters, SHORT, useMedia, useP, useReduce } from "./kit";
 import { printPosters } from "./posters";
 import { toggleLights, useLights } from "./lights";
 import { HeroRoom, Tea, useDodge } from "./hero-room";
@@ -546,7 +540,7 @@ function Statement() {
       ref={ref}
       className="relative z-10 px-5 pt-[22vh] pb-[12vh] md:px-12"
     >
-      <h2 className="mx-auto w-fit text-[clamp(2.9rem,10vw,11rem)] leading-[1.05] font-semibold tracking-[-0.045em] text-[var(--mute)]">
+      <h2 className="mx-auto w-fit text-[clamp(2.5rem,7vw,7.75rem)] leading-[1.05] font-semibold tracking-[-0.045em] text-[var(--mute)]">
         <Fill p={p} at={f(0)}>
           2+
         </Fill>{" "}
@@ -857,18 +851,16 @@ export function Story() {
   );
 }
 
-/* ── Stack: two rivers of names, then where each one shipped ─────── */
+/* ── The stack's marks (shown in About) ───────────────────────────── */
 
-// Brand marks (simple-icons, CC0) in their own colours. The black ones (Next.js, Three.js) follow the
-// text colour; React's and Tailwind's pale cyans are deepened so they still read on paper. Lights off, the two
-// cyans go back to their own brand hex and Prisma's near-black mark follows the text, like Next.js.
+// Brand marks (simple-icons, CC0) in their own colours. The black ones (Next.js, Three.js) and Prisma's
+// near-black follow the text colour; About sets the bright React and Tailwind cyans, since it sits on night.
 const LOGOS: Record<string, SimpleIcon> = {
   typescript: siTypescript, react: siReact, nextdotjs: siNextdotjs, tailwindcss: siTailwindcss,
   nodedotjs: siNodedotjs, nestjs: siNestjs, laravel: siLaravel, postgresql: siPostgresql,
   mongodb: siMongodb, prisma: siPrisma, threedotjs: siThreedotjs, leaflet: siLeaflet, claude: siClaude,
 };
 const TONE: Record<string, string> = { nextdotjs: "currentColor", threedotjs: "currentColor", react: "var(--react)", tailwindcss: "var(--tw)", prisma: "var(--prisma)" };
-const TONES = "[--react:#087EA4] [--tw:#0891B2] [--prisma:#2D3748] [[data-theme=dark]_&]:[--react:#61DAFB] [[data-theme=dark]_&]:[--tw:#06B6D4] [[data-theme=dark]_&]:[--prisma:currentColor]";
 function Logo({ icon, className }: { icon: string; className: string }) {
   const s = LOGOS[icon];
   return (
@@ -880,124 +872,13 @@ function Logo({ icon, className }: { icon: string; className: string }) {
 
 // Which projects use a tech, read from their own stack lists ("Next.js 15" counts as Next.js).
 // A Next.js app is a React app, so Next.js counts for React too.
-const SHIPPED = [...projects, ...otherWork];
-const IMPLIES: Record<string, string[]> = { React: ["Next.js"] };
-const usedIn = (t: Tech) =>
-  SHIPPED.filter((w) => w.stack.some((s) => [t.label, ...(IMPLIES[t.label] ?? [])].includes(s.replace(/ \d+$/, ""))));
-const iconId = (title: string) => title.toLowerCase().replace(" ", "-"); // "AI Admin" is ai-admin
-const and = new Intl.ListFormat("en");
-
-function River({ p, dir }: { p: MotionValue<number>; dir: 1 | -1 }) {
-  // ponytail: 4% of the (doubled) line over the whole pass: about half the scroll speed at 1440, a fifth at 390.
-  // % of a 9vw line, so wider screens drift a little faster; px from the pass length would even it out. Tune here.
-  const x = useTransform(p, [0, 1], dir > 0 ? ["0%", "-4%"] : ["-4%", "0%"]);
-  const reduce = useReduce();
-  // the second line starts at the backend half, so the two lines never show the same names
-  const half = dir > 0 ? toolkit : [...toolkit.slice(6), ...toolkit.slice(0, 6)];
-  const items = [...half, ...half];
-  return (
-    <motion.p
-      aria-hidden
-      style={{ x: reduce ? (dir > 0 ? "0%" : "-4%") : x }}
-      className="flex w-max items-center gap-[0.5em] whitespace-nowrap"
-    >
-      {items.map((t, i) => (
-        <span key={i} className="flex items-center gap-[0.2em]">
-          <Logo icon={t.icon} className="size-[.7em] -translate-y-[.02em]" />
-          <span className={i % 2 ? "font-medium" : "font-light"}>{t.label}</span>
-        </span>
-      ))}
-    </motion.p>
-  );
-}
-
-function Row({ t }: { t: Tech }) {
-  const used = usedIn(t);
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--ink)]/10 py-3">
-      <Logo icon={t.icon} className="size-6" />
-      <span className="text-[clamp(1.2rem,1.5vw,1.45rem)] font-semibold tracking-[-0.02em]">{t.label}</span>
-      {used.length ? (
-        <span className="ml-auto flex items-center gap-1.5">
-          <span className="sr-only">, used in {and.format(used.map((w) => w.title))}</span>
-          {used.map((w) =>
-            projects.includes(w) ? (
-              <span key={w.id} title={w.title} className="flex">
-                <ProjectIcon id={iconId(w.title)} className="size-6" />
-              </span>
-            ) : (
-              <span key={w.id} aria-hidden className="rounded-full bg-[var(--ink)]/6 px-2.5 py-0.5 text-[12px] font-medium text-[var(--ink)]/75">
-                {w.title}
-              </span>
-            ),
-          )}
-        </span>
-      ) : (
-        t.tag && <span className={`ml-auto ${T.meta} text-[var(--ink)]/70`}>{t.tag}</span>
-      )}
-    </li>
-  );
-}
-
-const GROUPS = [
-  ["frontend", "Frontend"],
-  ["backend", "Backend and data"],
-  ["tools", "Tools and AI"],
-] as const;
-
-export function Stack() {
-  const ref = useRef<HTMLDivElement>(null);
-  const p = useP(ref, ["start end", "end start"]);
-  return (
-    <section id="stack" aria-labelledby="stack-h" className={`overflow-hidden bg-[var(--paper)] text-[var(--ink)] ${TONES}`}>
-      <div ref={ref} className="py-[10vh] text-[clamp(3rem,9vw,9.5rem)] leading-[1] tracking-[-0.04em]">
-        <River p={p} dir={1} />
-        <div className="text-[var(--mute)]">
-          <River p={p} dir={-1} />
-        </div>
-      </div>
-      {/* the readable home of the stack: one list, grouped, each tech tied to the projects that list it */}
-      <div className="mx-5 border-t border-[var(--ink)]/12 pt-[8vh] pb-[14vh] md:mx-12">
-        <h2 id="stack-h" className={label}>The stack</h2>
-        <p className={`mt-4 ${T.lead}`}>What I build with, and where it shipped.</p>
-        <p aria-hidden className={`mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 ${T.meta} text-[var(--ink)]/70`}>
-          {projects.map((w) => (
-            <span key={w.id} className="inline-flex items-center gap-2">
-              <ProjectIcon id={iconId(w.title)} className="size-5" />
-              {w.title}
-            </span>
-          ))}
-          <span className="text-[1.4rem] leading-none text-[var(--amber)]" style={{ fontFamily: "var(--font-hand)" }}>
-            the four chapters above
-          </span>
-        </p>
-        <div className="mt-[6vh] grid gap-x-12 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
-          {GROUPS.map(([g, name]) => (
-            <div key={g} className={`min-w-0 ${g === "backend" ? "md:row-span-2 xl:row-span-1" : ""}`}>
-              <h3 className={`border-t-2 border-[var(--acc)] pt-3 ${label}`}>{name}</h3>
-              <ul>
-                {toolkit
-                  .filter((t) => t.group === g)
-                  .map((t) => (
-                    <Row key={t.label} t={t} />
-                  ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ── About: one photo three ways, the headline passes behind me ───── */
 
+// three reasons, then what I build with (the stack used to be its own section; it lives here now)
 const REASONS = [
   "I own the whole thing: the schema, the API and the pixels.",
   "I ship fast with AI agents, and I don't ship junk.",
-  "I learn your domain before I build for it.",
   "What I build is used by 5,000+ real people today.",
-  "Fluent English, IELTS 7.0 certified: clear updates, nothing lost between us.",
 ];
 
 function Reason({
@@ -1021,6 +902,24 @@ function Reason({
       <span className="text-[var(--acc)]">✓</span>
       {children}
     </motion.li>
+  );
+}
+
+// the stack as one row of marks, in their brand colours (bright on night), each named on hover
+function Toolkit({ p }: { p: MotionValue<number> }) {
+  const opacity = useTransform(p, [0.66, 0.7], [0, 1]);
+  const y = useTransform(p, [0.66, 0.7], [18, 0]);
+  return (
+    <motion.div style={{ opacity, y }} className="mt-5 md:mt-7 [--react:#61DAFB] [--tw:#06B6D4] [--prisma:currentColor]">
+      <p className="text-[13px] font-medium tracking-[0.04em] text-[var(--acc)]/70">What I build with</p>
+      <ul className="mt-2.5 flex flex-wrap gap-1.5">
+        {toolkit.map((t) => (
+          <li key={t.label} title={t.label} className="grid size-10 place-items-center rounded-[11px] bg-white/[.07] shadow-[inset_0_0_0_1px_rgb(255_200_97/.14)] backdrop-blur-md">
+            <Logo icon={t.icon} className="size-[18px]" />
+          </li>
+        ))}
+      </ul>
+    </motion.div>
   );
 }
 
@@ -1115,6 +1014,7 @@ export function About() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+            <p>What I build with: {toolkit.map((t) => t.label).join(", ")}.</p>
           </div>
           <div aria-hidden>
             <p className="text-[clamp(1.1rem,1.6vw,1.5rem)] font-medium">
@@ -1131,6 +1031,7 @@ export function About() {
                 </Reason>
               ))}
             </ul>
+            <Toolkit p={p} />
           </div>
           <a
             href={profile.cv}

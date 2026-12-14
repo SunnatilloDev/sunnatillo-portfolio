@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import type Lenis from "lenis";
+import Link from "next/link";
 import { siApple, siGithub, siInstagram, siTelegram } from "simple-icons";
 
 type Offset = NonNullable<NonNullable<Parameters<typeof useScroll>[0]>["offset"]>;
@@ -416,12 +417,12 @@ export function Opener({ meta, headline, sub }: { meta: ChapterMeta; headline: (
 // The end of a chapter: one link onward, inline at the end of the chapter's last row (no band of its own).
 export function NextLink({ href, children }: { href: string; children: string; dark?: boolean }) {
   return (
-    <a href={href} data-next className="group ml-auto inline-flex items-center gap-3 text-[clamp(1.3rem,2.1vw,1.9rem)] font-semibold tracking-[-0.03em]">
+    <Link href={href} data-next className="group ml-auto inline-flex items-center gap-3 text-[clamp(1.3rem,2.1vw,1.9rem)] font-semibold tracking-[-0.03em]">
       {children}
       <svg viewBox="0 0 24 24" aria-hidden className="size-[.8em] transition-transform duration-300 group-hover:translate-x-2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 12h16M14 6l6 6-6 6" />
       </svg>
-    </a>
+    </Link>
   );
 }
 

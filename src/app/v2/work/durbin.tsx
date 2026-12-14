@@ -16,7 +16,7 @@ const DUR = selected.durbin;
 const PH = DUR.photos;
 const HAND = { fontFamily: "var(--font-hand)" };
 
-const META: ChapterMeta = {
+export const META: ChapterMeta = {
   n: 4,
   id: "durbin",
   name: P.title,
@@ -51,7 +51,7 @@ function useSize(ref: RefObject<HTMLElement | null>) {
 /* ── The annotated prints ──────────────────────────────────────────── */
 
 // Points are % of the photo (not the mat), so an arrow can leave the print and come back in.
-type Pt = [number, number];
+export type Pt = [number, number];
 type Side = "above" | "aboveL" | "aboveR" | "below" | "belowL" | "belowR" | "left" | "right";
 type Note = {
   s: Pt; // where the note sits and the arrow starts
@@ -61,7 +61,7 @@ type Note = {
   r?: number; // tilt, degrees
   big?: boolean;
 };
-type PrintDef = {
+export type PrintDef = {
   ph: { src: string; w: number; h: number };
   alt: string;
   cap: string;
@@ -236,7 +236,7 @@ function Writing({ n, p, className }: { n: Note; p: MotionValue<number>; classNa
   );
 }
 
-function Print({ d, className = "" }: { d: PrintDef; className?: string }) {
+export function Print({ d, className = "" }: { d: PrintDef; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const size = useSize(box);
@@ -515,7 +515,7 @@ function Platform() {
           Durbin taught me to walk into a domain I don&apos;t understand, learn it properly, and ship something people depend on daily.
         </motion.p>
         <Visit href={DUR.href} />
-        <NextLink href="#more">{"There's more"}</NextLink>
+        <NextLink href="/#more">{"There's more"}</NextLink>
       </div>
     </section>
   );
