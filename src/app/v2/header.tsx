@@ -263,7 +263,7 @@ export function Header() {
 
           <div className={`pointer-events-auto flex items-center justify-self-end max-md:-mr-3 md:gap-6 ${shade}`}>
             {/* over the hero the wall clock (wall-clock.tsx) tells the time, so this one waits until you are past it */}
-            <div className={`relative hidden transition-[opacity,visibility] duration-500 xl:block ${past ? "" : "wall:invisible wall:opacity-0"}`} onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
+            <div className={`relative hidden transition-[opacity,visibility] duration-500 xl:block ${past || home ? "" : "wall:invisible wall:opacity-0"}`} onPointerEnter={(e) => e.pointerType === "mouse" && noteIn()} onPointerLeave={(e) => e.pointerType === "mouse" && noteOut()}>
               <button
                 type="button"
                 aria-label={`Local time in Urganch, ${clock.urg}`}
@@ -310,7 +310,7 @@ export function Header() {
                 </p>
               </motion.div>
             </div>
-            <i aria-hidden className={`hidden h-3.5 w-px bg-current opacity-25 transition-[opacity,visibility] duration-500 xl:block ${past ? "" : "wall:invisible wall:opacity-0"}`} />
+            <i aria-hidden className={`hidden h-3.5 w-px bg-current opacity-25 transition-[opacity,visibility] duration-500 xl:block ${past || home ? "" : "wall:invisible wall:opacity-0"}`} />
             {/* phones: four 44px marks side by side, no gap, so the tap targets touch but never overlap.
                 ponytail: under 380px the three links narrow to 40px so the switch fits at 360; a menu if a fifth comes */}
             {LINKS.map((l) => (

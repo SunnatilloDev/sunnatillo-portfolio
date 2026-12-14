@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// PostHog (only after a visitor says yes, src/app/v2/consent.tsx) goes through this site's own domain:
+// first party, so the CSP stays 'self' and ad blockers drop less of it
+const PH = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
+
 // script 'unsafe-inline': the pre-paint script in layout.tsx and Next's own inline RSC payload
 // (nonces would force dynamic rendering). Google Fonts serves the hero tagline's face.
 const CSP = [
@@ -7,11 +11,12 @@ const CSP = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: https://${PH}.posthog.com`,
   "media-src 'self'",
   // PostHog's session replay compresses in a worker it makes from a blob
   "worker-src 'self' blob:",
-  "connect-src 'self'",
+  // PostHog's toolbar (heatmaps shown on the page itself) talks to its app
+  `connect-src 'self' https://${PH}.posthog.com`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -28,10 +33,6 @@ const SECURITY = [
 
 // public/ files have no hashed names, so a day fresh, then revalidated in the background.
 const ASSET_CACHE = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
-
-// PostHog (only after a visitor says yes, src/app/v2/consent.tsx) goes through this site's own domain:
-// first party, so the CSP stays 'self' and ad blockers drop less of it
-const PH = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

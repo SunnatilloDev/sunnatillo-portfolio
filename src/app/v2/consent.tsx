@@ -31,10 +31,15 @@ const sub = (cb: () => void) => (addEventListener(EV, cb), () => removeEventList
 const useChoice = () => useSyncExternalStore(sub, read, () => "no" as Choice);
 
 let ph: PostHog | null = null;
+let loading = false;
 async function start() {
   if (!KEY) return;
   if (ph) return ph.opt_in_capturing();
+  if (loading) return;
+  loading = true;
   const { posthog } = await import("posthog-js");
+  loading = false;
+  if (read() !== "yes") return; // they said no while it downloaded
   posthog.init(KEY, {
     // through this site's own domain (next.config.ts rewrites /ingest), so ad blockers and the CSP let it through
     api_host: "/ingest",
@@ -48,13 +53,17 @@ async function start() {
     enable_heatmaps: true,
     capture_exceptions: true,
     session_recording: { maskAllInputs: true },
+    // after a no, PostHog keeps nothing of its own on the device
+    opt_out_persistence_by_default: true,
   });
+  posthog.opt_in_capturing(); // a yes now wins over a no from an earlier visit
   ph = posthog;
 }
 function stop() {
   if (!ph) return;
-  ph.opt_out_capturing();
+  // reset first (it clears PostHog's consent state), then the opt-out that sticks
   ph.reset(); // forget this visitor's id
+  ph.opt_out_capturing();
 }
 
 export function choose(c: "yes" | "no") {
@@ -131,6 +140,7 @@ export function Consent() {
             {/* both answers as easy as each other */}
             <button
               type="button"
+              autoFocus={open} // reopened from Cookie settings: focus goes to the choice
               onClick={() => pick("no")}
               className="h-11 flex-1 cursor-pointer rounded-full text-[14px] font-semibold shadow-[inset_0_0_0_1.5px_rgb(255_200_97/.45)] transition-colors hover:bg-[var(--acc)]/10"
             >

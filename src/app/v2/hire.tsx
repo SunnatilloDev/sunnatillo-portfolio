@@ -6,6 +6,7 @@
 // its slot at the end of the bar. Scroll back to the hero and it pours back down.
 // Landscape screens 1024 and up only (the bar has room there); elsewhere the hero's own button just scrolls.
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type RefObject } from "react";
 import { useMedia, useReduce } from "./kit";
 
@@ -37,6 +38,7 @@ function Drop({ cx, cy, h, travel, k, f }: { cx: MotionValue<number>; cy: Motion
 }
 
 export function HireFlow({ slot }: { slot: RefObject<HTMLElement | null> }) {
+  const href = usePathname() === "/privacy" ? `/${HIRE_HREF}` : HIRE_HREF; // the one page with no contact section
   const on = useMedia(FLOWS);
   const reduce = useReduce();
   const [flowing, setFlowing] = useState(false);
@@ -145,7 +147,7 @@ export function HireFlow({ slot }: { slot: RefObject<HTMLElement | null> }) {
       </motion.div>
       {/* the link itself rides on top, crisp */}
       <motion.a
-        href={HIRE_HREF}
+        href={href}
         style={{ x, y, width: w, height: h, opacity: op, fontSize: size }}
         className="fixed top-0 left-0 z-[56] flex items-center justify-center gap-[0.4em] rounded-full font-[family-name:var(--font-dm)] leading-none font-semibold tracking-[-0.01em] whitespace-nowrap text-[var(--night)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
       >
