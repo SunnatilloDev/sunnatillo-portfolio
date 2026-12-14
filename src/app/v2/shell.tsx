@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "framer-motion";
 import "lenis/dist/lenis.css";
+import { Consent } from "./consent";
 import { Header } from "./header";
 
 const CSS = `
@@ -175,6 +176,7 @@ export function Shell({ intro, children }: { intro?: boolean; children: ReactNod
 
         <Cursor />
         {children}
+        <Consent />
       </div>
     </MotionConfig>
   );

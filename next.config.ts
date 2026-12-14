@@ -9,6 +9,8 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "media-src 'self'",
+  // PostHog's session replay compresses in a worker it makes from a blob
+  "worker-src 'self' blob:",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -27,8 +29,20 @@ const SECURITY = [
 // public/ files have no hashed names, so a day fresh, then revalidated in the background.
 const ASSET_CACHE = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
 
+// PostHog (only after a visitor says yes, src/app/v2/consent.tsx) goes through this site's own domain:
+// first party, so the CSP stays 'self' and ad blockers drop less of it
+const PH = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // PostHog's API paths end in a slash; Next must not redirect them
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: `https://${PH}-assets.i.posthog.com/static/:path*` },
+      { source: "/ingest/:path*", destination: `https://${PH}.i.posthog.com/:path*` },
+    ];
+  },
   // the new site is the home page now; old /v2 links land there for good
   async redirects() {
     return [{ source: "/v2/:path*", destination: "/", permanent: true }];

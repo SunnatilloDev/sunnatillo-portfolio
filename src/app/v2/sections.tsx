@@ -39,6 +39,7 @@ import {
   type SimpleIcon,
 } from "simple-icons";
 import { Brand, Fill, GRAIN, Letters, SHORT, useMedia, useP, useReduce } from "./kit";
+import { ConsentLink } from "./consent";
 import { printPosters } from "./posters";
 import { toggleLights, useLights } from "./lights";
 import { HeroRoom, Tea, useDodge } from "./hero-room";
@@ -1150,6 +1151,7 @@ export function Footer() {
               </a>
             ))}
             <span className="opacity-60">{profile.location}</span>
+            <ConsentLink className="-my-3 py-3 opacity-60 hover:opacity-100" />
           </span>
         </div>
       </div>
